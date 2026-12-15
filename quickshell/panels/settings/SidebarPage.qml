@@ -18,7 +18,8 @@ ColumnLayout {
 
     property var cfg: ({
         side: "left", width: 24, labels: true, grid: "2x3",
-        widgets: { weather: true, now: true, session: true, shots: true,
+        widgets: { weather: true, now: true, bluetooth: true, power: true,
+                   session: true, record: true, shots: true,
                    clipboard: true, notifications: true }
     })
     property int widthValue: 24
@@ -257,10 +258,13 @@ ColumnLayout {
             model: [
                 { key: "weather", name: Lang.t("Погода"), icon: "\uf185" },
                 { key: "now", name: Lang.t("Сейчас играет"), icon: "\uf001" },
+                { key: "bluetooth", name: "Bluetooth", icon: "\uf294" },
+                { key: "power", name: Lang.t("Режим питания"), icon: "\uf0e7" },
                 { key: "session", name: Lang.t("Кнопки сессии"), icon: "\uf011" },
+                { key: "record", name: Lang.t("Запись экрана"), icon: "\uf111" },
                 { key: "shots", name: Lang.t("Снимки экрана"), icon: "\uf03e" },
                 { key: "clipboard", name: Lang.t("Буфер обмена"), icon: "\uf0c5" },
-            { key: "notifications", name: Lang.t("Недавние уведомления"), icon: "\uf0a3" }
+                { key: "notifications", name: Lang.t("Недавние уведомления"), icon: "\uf0a3" }
             ]
 
             delegate: Item {
@@ -336,7 +340,7 @@ ColumnLayout {
 
         Label {
             Layout.fillWidth: true
-            text: Lang.t("Виджеты можно двигать только включением; порядок — погода, трек, сессия, снимки, буфер.")
+            text: Lang.t("Виджеты можно двигать только включением; порядок — погода, трек, Bluetooth, режим питания, сессия, запись экрана, снимки, уведомления, буфер.")
             color: Colors.dim
             font.pixelSize: 9
             wrapMode: Text.WordWrap

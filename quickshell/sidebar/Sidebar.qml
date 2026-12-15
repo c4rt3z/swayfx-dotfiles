@@ -24,6 +24,7 @@ PanelWindow {
     readonly property string clipScript: home + "/.config/quickshell/scripts/clipboard.py"
     readonly property string shotScript: home + "/.config/quickshell/scripts/shot.py"
     readonly property string weatherScript: home + "/.config/quickshell/scripts/weather.py"
+    readonly property string recordScript: home + "/.config/quickshell/scripts/record.py"
 
     // Ширина — доля экрана из настроек («Сайдбар» в меню), в разумных пределах:
     // на 1366 px при 24% — 360, на 2560 — 560.
@@ -36,6 +37,11 @@ PanelWindow {
     property var track: ({ title: "", artist: "", art: "", status: "" })
     // погода для виджета: {icon, temp, desc, unit}
     property var weather: ({})
+    // запись экрана: {available, recording, elapsed, name, path, mode, error}
+    property var rec: ({ available: true, recording: false, elapsed: 0,
+                         name: "", path: "", mode: "", error: "" })
+    property string recError: ""
+    property bool recBusy: false
     // где бар waybar: панель встаёт под ним сверху или над ним снизу
     property string barPosition: "top"
     property var powerItems: [
@@ -141,6 +147,48 @@ PanelWindow {
         onTriggered: weatherProcess.running = true
     }
 
+    // пока идёт запись — раз в секунду обновляем счётчик времени
+    Timer {
+        interval: 1000
+        repeat: true
+        running: side.visible && Sidebar.widget("record") && side.rec.recording === true
+        onTriggered: if (!recordStatus.running && !recordAction.running)
+                         recordStatus.running = true
+    }
+
+    function applyRecord(raw, fromAction) {
+        try {
+            const data = JSON.parse((raw || "").trim() || "{}");
+            if (!data || typeof data !== "object")
+                return;
+            side.rec = data;
+            if (data.error && data.error !== "")
+                side.recError = data.error;
+            else if (fromAction === true)
+                side.recError = "";
+        } catch (e) {
+        }
+    }
+
+    function record(mode) {
+        if (side.recBusy)
+            return;
+        side.recError = "";
+        side.recBusy = true;
+        recordAction.command = ["python3", side.recordScript].concat(mode.split(" "));
+        recordAction.running = false;
+        recordAction.running = true;
+    }
+
+    function fmtElapsed(sec) {
+        const total = Math.max(0, Math.floor(Number(sec) || 0));
+        const h = Math.floor(total / 3600);
+        const m = Math.floor((total % 3600) / 60);
+        const s = total % 60;
+        const pad = n => (n < 10 ? "0" + n : "" + n);
+        return h > 0 ? h + ":" + pad(m) + ":" + pad(s) : pad(m) + ":" + pad(s);
+    }
+
     function refresh() {
         clipsView.reload();
         shotsProcess.running = true;
@@ -148,6 +196,8 @@ PanelWindow {
             trackProcess.running = true;
         if (Sidebar.widget("weather"))
             weatherProcess.running = true;
+        if (Sidebar.widget("record") && !recordStatus.running)
+            recordStatus.running = true;
     }
 
     function choosePower(index) {
@@ -317,6 +367,26 @@ PanelWindow {
             side.busy = false;
             shotsProcess.running = true;
             clipsView.reload();
+        }
+    }
+
+    Process {
+        id: recordStatus
+        command: ["python3", side.recordScript, "status"]
+        stdout: StdioCollector {
+            onStreamFinished: side.applyRecord(text, false)
+        }
+    }
+
+    Process {
+        id: recordAction
+        command: ["python3", side.recordScript, "status"]
+        stdout: StdioCollector {
+            onStreamFinished: side.applyRecord(text, true)
+        }
+        onExited: {
+            side.recBusy = false;
+            recordStatus.running = true;
         }
     }
 
@@ -610,6 +680,36 @@ PanelWindow {
                         }
                     }
 
+                    // ── Bluetooth ─────────────────────────────────────────
+                    Label {
+                        visible: Sidebar.widget("bluetooth")
+                        text: "Bluetooth"
+                        color: Colors.muted
+                        font.pixelSize: 11
+                        font.bold: true
+                    }
+
+                    BluetoothControl {
+                        Layout.fillWidth: true
+                        visible: Sidebar.widget("bluetooth")
+                        active: side.visible
+                    }
+
+                    // ── режим питания ─────────────────────────────────────
+                    Label {
+                        visible: Sidebar.widget("power")
+                        text: Lang.t("Режим питания")
+                        color: Colors.muted
+                        font.pixelSize: 11
+                        font.bold: true
+                    }
+
+                    PowerProfiles {
+                        Layout.fillWidth: true
+                        visible: Sidebar.widget("power")
+                        live: side.visible
+                    }
+
                     // ── сессия: по две плитки в ряд ────────────────────────
                     Label {
                         visible: Sidebar.widget("session")
@@ -683,6 +783,180 @@ PanelWindow {
                                 }
                             }
                         }
+                    }
+
+                    // ── запись экрана ─────────────────────────────────────
+                    RowLayout {
+                        Layout.fillWidth: true
+                        visible: Sidebar.widget("record")
+
+                        Label {
+                            Layout.fillWidth: true
+                            text: Lang.t("Запись экрана")
+                            color: Colors.muted
+                            font.pixelSize: 11
+                            font.bold: true
+                        }
+
+                        Label {
+                            visible: side.rec.available !== false
+                            text: "\uf07c"
+                            color: recOpenHover.containsMouse ? Colors.accent : Colors.dim
+                            font.pixelSize: 11
+
+                            MouseArea {
+                                id: recOpenHover
+                                anchors.fill: parent
+                                anchors.margins: -4
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: Quickshell.execDetached(
+                                    ["python3", side.recordScript, "open"])
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        Layout.fillWidth: true
+                        visible: Sidebar.widget("record") && side.rec.recording === true
+                        implicitHeight: 58
+                        radius: 8
+                        color: Qt.alpha(Colors.red, 0.14)
+                        border.width: 1
+                        border.color: Colors.red
+
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.margins: 9
+                            spacing: 10
+
+                            Rectangle {
+                                implicitWidth: 10
+                                implicitHeight: 10
+                                radius: 5
+                                color: Colors.red
+                            }
+
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                spacing: 1
+
+                                Label {
+                                    Layout.fillWidth: true
+                                    text: Lang.t("Идёт запись") + " · "
+                                          + side.fmtElapsed(side.rec.elapsed)
+                                    color: Colors.text
+                                    font.pixelSize: 12
+                                    font.bold: true
+                                }
+                                Label {
+                                    Layout.fillWidth: true
+                                    text: side.rec.name
+                                    color: Colors.dim
+                                    font.pixelSize: 10
+                                    elide: Text.ElideRight
+                                }
+                            }
+
+                            Item {
+                                implicitWidth: 92
+                                implicitHeight: 30
+
+                                Rectangle {
+                                    anchors.fill: parent
+                                    radius: 7
+                                    color: stopRecHover.containsMouse
+                                           ? Colors.red : "transparent"
+                                    border.width: 1
+                                    border.color: Colors.red
+                                }
+                                Label {
+                                    anchors.centerIn: parent
+                                    text: Lang.t("Остановить")
+                                    color: stopRecHover.containsMouse
+                                           ? Colors.onAccent : Colors.red
+                                    font.pixelSize: 10
+                                }
+                                MouseArea {
+                                    id: stopRecHover
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: side.record("stop")
+                                }
+                            }
+                        }
+                    }
+
+                    GridLayout {
+                        Layout.fillWidth: true
+                        visible: Sidebar.widget("record")
+                                 && side.rec.recording !== true
+                                 && side.rec.available !== false
+                        columns: 2
+                        columnSpacing: 8
+                        rowSpacing: 8
+
+                        Repeater {
+                            model: [
+                                { icon: "\uf111", label: Lang.t("Весь экран"),
+                                  mode: "start full" },
+                                { icon: "\uf125", label: Lang.t("Область"),
+                                  mode: "start region" }
+                            ]
+
+                            delegate: Item {
+                                required property var modelData
+
+                                Layout.fillWidth: true
+                                implicitHeight: 38
+
+                                Rectangle {
+                                    anchors.fill: parent
+                                    radius: 8
+                                    color: recHover.containsMouse
+                                           ? Colors.selected : "transparent"
+                                    border.width: 1
+                                    border.color: recHover.containsMouse
+                                                 ? Colors.accent : Colors.divider
+                                }
+
+                                RowLayout {
+                                    anchors.centerIn: parent
+                                    spacing: 8
+
+                                    Label {
+                                        text: modelData.icon
+                                        color: recHover.containsMouse
+                                               ? Colors.red : Colors.muted
+                                        font.pixelSize: 12
+                                    }
+                                    Label {
+                                        text: modelData.label
+                                        color: recHover.containsMouse
+                                               ? Colors.text : Colors.muted
+                                        font.pixelSize: 11
+                                    }
+                                }
+
+                                MouseArea {
+                                    id: recHover
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: side.record(modelData.mode)
+                                }
+                            }
+                        }
+                    }
+
+                    Label {
+                        Layout.fillWidth: true
+                        visible: Sidebar.widget("record") && side.recError !== ""
+                        text: side.recError
+                        color: Colors.red
+                        font.pixelSize: 10
+                        wrapMode: Text.WordWrap
                     }
 
                     // ── скриншоты ─────────────────────────────────────────

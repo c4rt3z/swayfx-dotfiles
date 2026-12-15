@@ -166,4 +166,22 @@ ColumnLayout {
         command: ["sh", p.home + "/.config/quickshell/scripts/autolock.sh", "toggle"]
         onExited: lockFlagView.reload()
     }
+
+    Rectangle {
+        Layout.fillWidth: true
+        implicitHeight: 1
+        color: Colors.divider
+    }
+
+    Label {
+        Layout.fillWidth: true
+        text: Lang.t("Режим питания")
+        color: Colors.muted
+        font.pixelSize: 11
+        font.bold: true
+    }
+
+    PowerProfiles {
+        Layout.fillWidth: true
+    }
 }

@@ -30,7 +30,8 @@ Item {
         width: 24,
         labels: true,
         grid: "2x3",
-        widgets: { weather: true, now: true, session: true, shots: true,
+        widgets: { weather: true, now: true, bluetooth: true, power: true,
+                   session: true, record: true, shots: true,
                    clipboard: true, notifications: true }
     })
 

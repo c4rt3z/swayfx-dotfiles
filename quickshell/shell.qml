@@ -1,8 +1,8 @@
 // Панели quickshell для кнопок waybar.
 // Управление:  qs ipc call panel toggle <имя>
-// Имена панелей: volume | brightness | network | memory | battery | wallpaper
-//                 | launcher | power | music | settings | emoji | search
-//                 | calendar
+// Имена панелей: volume | brightness | network | bluetooth | memory | battery
+//                 | wallpaper | launcher | power | music | settings | emoji
+//                 | search | calendar | weather
 // Сайдбар (буфер обмена, снимки, сессия): qs ipc call sidebar toggle  (Mod+B)
 // Лаунчер (замена wofi) открывается на Mod+A: qs ipc call panel open launcher
 // Блокировка экрана: qs ipc call lock lock|unlock   (Mod+Ctrl+L, см. lock/LockScreen.qml)
@@ -480,6 +480,7 @@ ShellRoot {
             if (n === "volume") return Lang.t("Громкость и микрофон");
             if (n === "brightness") return Lang.t("Яркость");
             if (n === "network") return Lang.t("Сеть");
+            if (n === "bluetooth") return Lang.t("Bluetooth");
             if (n === "memory") return Lang.t("Память и процессор");
             if (n === "battery") return Lang.t("Батарея");
             if (n === "wallpaper") return Lang.t("Обои и темы");
@@ -698,6 +699,7 @@ ShellRoot {
                         if (root.activePanel === "volume") return volumeComp;
                         if (root.activePanel === "brightness") return brightComp;
                         if (root.activePanel === "network") return netComp;
+                        if (root.activePanel === "bluetooth") return btComp;
                         if (root.activePanel === "memory") return memComp;
                         if (root.activePanel === "battery") return batComp;
                         if (root.activePanel === "wallpaper") return wallComp;
@@ -717,6 +719,7 @@ ShellRoot {
                 Component { id: volumeComp; VolumePanel {} }
                 Component { id: brightComp; BrightnessPanel {} }
                 Component { id: netComp; NetworkPanel {} }
+                Component { id: btComp; BluetoothPanel {} }
                 Component { id: memComp; MemoryPanel {} }
                 Component { id: batComp; BatteryPanel {} }
                 Component { id: wallComp; WallpaperPicker {} }

@@ -28,7 +28,10 @@ DEFAULTS = {
     "widgets": {
         "weather": True,
         "now": True,
+        "bluetooth": True,
+        "power": True,
         "session": True,
+        "record": True,
         "shots": True,
         "clipboard": True,
         "notifications": True,
