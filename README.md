@@ -2,7 +2,7 @@
 
 Русская версия — [README.ru.md](README.ru.md).
 
-A complete SwayFX desktop for Arch/Arch-based distros: **quickshell** panels on top of **sway**,
+A complete SwayFX desktop for Arch/Arch-based and Debian/Ubuntu distros: **quickshell** panels on top of **sway**,
 a **waybar** bar, and a **Material You** theme that is generated from the wallpaper —
 GTK, Qt, KDE, the terminals, waybar and the panels all follow it, light or dark.
 
@@ -25,7 +25,7 @@ Material You rebuilds the whole palette from every wallpaper, and animated GIF w
 │   │                 settings (10 sections: look, language, apps, bar, keys, layouts…)
 │   ├── scripts/      python helpers: search engine, app/bind/layout indexes, theming
 │   ├── i18n/         interface languages: ru (source), en, uk, de
-│   ├── sidebar/      sidebar: clipboard, screenshots, session tiles
+│   ├── sidebar/      sidebar: clipboard, screenshots and screen recording, Bluetooth, power mode
 │   ├── toasts/       notification popups (quickshell is the notifier daemon)
 │   ├── lock/         lock screen (replaces swaylock)
 │   └── docs/         screenshots
@@ -47,8 +47,9 @@ Material You rebuilds the whole palette from every wallpaper, and animated GIF w
 
 ## Requirements
 
-* **Arch / Arch-based distro** with `swayfx` (SwayFX 0.6+, sway 1.12+) — plain sway works too,
-  only the blur/shadow/corner-radius options would be ignored
+* **Arch / Arch-based or Debian / Ubuntu distro** with `swayfx` (SwayFX 0.6+, sway 1.12+) — plain sway works too,
+  only the blur/shadow/corner-radius options would be ignored. On Debian the installer
+  builds SwayFX from source (`scenefx` and `wlroots` are already packaged in sid)
 * `waybar`, `quickshell` (0.3.2+), `python3` with **Pillow**, `jq`
 * **JetBrainsMono Nerd Font** — the only font used
 * terminals: `alacritty` and/or `kitty`
@@ -79,15 +80,19 @@ cd ~/swayfx-dotfiles
 
 It first asks for the output language (Russian or English, default from your
 locale). Then it refuses to run as root (the configs have to stay yours),
-installs only the missing packages with `pacman` (it will ask for your sudo
-password) and moves everything it replaces into `~/.config-backup-<date>/`. Its
-keys:
+installs only the missing packages with `pacman` or `apt` (it will ask for your
+sudo password) and moves everything it replaces into `~/.config-backup-<date>/`.
+The distro is detected automatically; on Debian it also offers to build SwayFX,
+downloads matugen and the Nerd font into your home directory. Its keys:
 
 | key | what it does |
 | --- | --- |
 | `--dry-run` | print the plan, change nothing |
 | `--yes` | don't ask, agree to everything |
 | `--no-deps` | skip the package check |
+| `--distro auto\|arch\|debian` | distro, auto-detected by default |
+| `--swayfx` | on Debian, build SwayFX from source |
+| `--no-swayfx` | do not build SwayFX, keep plain sway |
 | `--lang ru\|en` | output language, otherwise it asks |
 | `--config-dir DIR` | install into DIR instead of `~/.config` |
 
@@ -178,7 +183,7 @@ and meaning (“шрифт” → “Appearance”, “эквалайзер” �
 | Language | interface language (ru, en, uk, de) and the region |
 | Apps | theme for applications, GTK/Qt/KDE summary |
 | Bar | waybar modules: what to show and where; bar position (top or bottom), look (solid, floating island, no background) and blur |
-| Sidebar | screen side, width, button labels, tile grid (2×3 or 3×2) and widgets: weather, track, session, shots, clipboard |
+| Sidebar | screen side, width, button labels, tile grid (2×3 or 3×2) and widgets: weather, track, Bluetooth, power mode, session, screen recording, shots, notifications, clipboard |
 | Weather | source (open-meteo without a key, or an OpenWeather key), city, units |
 | Sound | volume, output device, sound card profiles and the EasyEffects equalizer: presets, bypass, service |
 | Animations | windows (swayfx), panels, sidebar and notifications: duration and switches |
@@ -233,7 +238,8 @@ and register the code in `singletons/Lang.qml` and in `waybar/scripts/waybar-lan
 screen wide. It is configured in `Super+,` → “Sidebar”: which side of the screen
 it uses (left or right), its width (16–40% of the screen), whether session
 buttons keep their labels, whether tiles come 2×3 or 3×2, and which blocks are
-enabled — weather, “now playing”, session, shots, clipboard. The settings live in
+enabled — weather, “now playing”, Bluetooth, power mode, session, screen
+recording, shots, notifications, clipboard. The settings live in
 `~/.config/quickshell/sidebar.json` and apply on the spot.
 
 At the top it shows **weather** (a large icon, the temperature, the description,
@@ -242,8 +248,16 @@ weather panel) and **“now playing”** — cover, title, artist and a pause bu
 (it stops the track without opening the player; a click on the card itself opens
 the player). Then come the blocks:
 
+* **Bluetooth** — adapter switch, device scan and a list of devices with
+  headphone battery level; a click connects, disconnects or pairs. It talks to
+  BlueZ (`bluetoothctl`), no extra applet needed;
+* **power mode** — three `power-profiles-daemon` tiles: power saver, balanced,
+  performance. Switches immediately and follows changes made elsewhere;
 * **session** — tiles two per row: lock, switch user, suspend, log out, reboot
   and power off. Dangerous actions ask for a second click;
+* **screen recording** — whole screen or a selected region (`wf-recorder` and
+  `slurp`), a timer, stop, and quick access to the folder. Files go to
+  `~/Videos/Recordings` (from `xdg-user-dir VIDEOS`);
 * **screenshots** — four buttons (region, window, whole screen, in three
   seconds) and a strip of recent shots: copy, open, delete;
 * **recent notifications** — what came in lately: app, title and text; a click
@@ -281,10 +295,11 @@ field for your own time: `25` for minutes, `25:30` for minutes and seconds,
 panel can be closed — a notification arrives at zero.
 
 **Battery** (click the charge icon in the bar) — percentage, time to full or
-empty, and an “Auto-lock when idle” switch: it turns off the five-minute idle
+empty, an “Auto-lock when idle” switch: it turns off the five-minute idle
 screen lock without touching the lock before sleep. It applies right away
 (`quickshell/scripts/autolock.sh` restarts `swayidle` if it was still running
-the command from an older config).
+the command from an older config). At the bottom is the power mode switch
+(power saver, balanced, performance) via `power-profiles-daemon`.
 
 **Icons and cursors** live there too, under “Appearance”: the list of installed
 icon themes (`~/.local/share/icons`, `/usr/share/icons`) and cursor themes, the
