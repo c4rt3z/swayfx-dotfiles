@@ -29,7 +29,10 @@ ColumnLayout {
     property string exportNote: ""
     readonly property string rulesScript: (Quickshell.env("HOME") ?? "")
                                        + "/.config/quickshell/scripts/window-rules.py"
+    readonly property string autostartScript: (Quickshell.env("HOME") ?? "")
+                                           + "/.config/quickshell/scripts/autostart.py"
     property var rules: []
+    property var autostartItems: []
     property var runningApps: []
     property var sleepState: ({ ac_minutes: 0, battery_minutes: 0, source: "ac" })
     property string sleepKey: "ac_minutes"
@@ -51,14 +54,50 @@ ColumnLayout {
         }
     }
 
+    function applyAutostart(raw) {
+        try {
+            const data = JSON.parse((raw || "").trim() || "{}");
+            if (Array.isArray(data.items))
+                page.autostartItems = data.items;
+        } catch (e) {
+        }
+    }
+
     function run(args) {
         Quickshell.execDetached(["python3", page.script].concat(args));
+    }
+
+    function autostartRun(args) {
+        autostartAction.command = ["python3", page.autostartScript].concat(args);
+        autostartAction.running = false;
+        autostartAction.running = true;
+    }
+
+    function addAutostart() {
+        if (autoCmd.text.trim() === "")
+            return;
+        page.autostartRun(["add", autoName.text.trim(), autoCmd.text.trim()]);
+        autoName.text = "";
+        autoCmd.text = "";
+    }
+
+    function addRule() {
+        const ws = parseInt(ruleWs.text, 10);
+        if (!ws || ws < 1)
+            return;
+        ruleProc.command = ["python3", page.rulesScript, "add",
+                            ruleApp.text.trim(), String(ws)];
+        ruleProc.running = false;
+        ruleProc.running = true;
+        ruleApp.text = "";
+        ruleWs.text = "";
     }
 
     Component.onCompleted: {
         page.run(["build"]);
         sleepProc.running = true;
         rulesProc.running = true;
+        autostartProc.running = true;
     }
 
     FileView {
@@ -273,14 +312,14 @@ ColumnLayout {
             id: ruleApp
             Layout.fillWidth: true
             placeholder: Lang.t("приложение, напр. firefox")
-            onAccepted: ruleAdd.clicked()
+            onAccepted: page.addRule()
         }
 
         TextField {
             id: ruleWs
             Layout.preferredWidth: 70
             placeholder: Lang.t("стол")
-            onAccepted: ruleAdd.clicked()
+            onAccepted: page.addRule()
         }
 
         Item {
@@ -307,17 +346,7 @@ ColumnLayout {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: {
-                    const ws = parseInt(ruleWs.text, 10);
-                    if (!ws || ws < 1)
-                        return;
-                    ruleProc.command = ["python3", page.rulesScript, "add",
-                                        ruleApp.text.trim(), String(ws)];
-                    ruleProc.running = false;
-                    ruleProc.running = true;
-                    ruleApp.text = "";
-                    ruleWs.text = "";
-                }
+                onClicked: page.addRule()
             }
         }
     }
@@ -327,6 +356,174 @@ ColumnLayout {
         text: Lang.t("Правило держит приложение на своём столе. Применяет их сам "
                      + "sway: скрипт переписывает ~/.config/sway/window-rules, а sway "
                      + "подключает его через include — никаких фоновых процессов.")
+        font.pixelSize: 10
+        color: Qt.alpha(Colors.dim, 0.8)
+        wrapMode: Text.WordWrap
+    }
+
+    // ── автозапуск приложений ─────────────────────────────────────────────
+    Label {
+        text: Lang.t("Автозапуск")
+        font.pixelSize: 11
+        font.bold: true
+        color: Colors.dim
+    }
+
+    Process {
+        id: autostartProc
+        command: ["python3", page.autostartScript, "list"]
+        stdout: StdioCollector {
+            onStreamFinished: page.applyAutostart(text)
+        }
+    }
+
+    Process {
+        id: autostartAction
+        stdout: StdioCollector {
+            onStreamFinished: page.applyAutostart(text)
+        }
+    }
+
+    Label {
+        Layout.fillWidth: true
+        visible: page.autostartItems.length === 0
+        text: Lang.t("Пока пусто — добавьте приложение ниже.")
+        font.pixelSize: 10
+        color: Qt.alpha(Colors.dim, 0.8)
+    }
+
+    ColumnLayout {
+        Layout.fillWidth: true
+        spacing: 2
+        visible: page.autostartItems.length > 0
+
+        Repeater {
+            model: page.autostartItems
+
+            delegate: Item {
+                id: autoRow
+
+                required property var modelData
+
+                Layout.fillWidth: true
+                implicitHeight: 36
+
+                Rectangle {
+                    anchors.fill: parent
+                    radius: 6
+                    color: autoHover.containsMouse ? Colors.selected : "transparent"
+                }
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 6
+                    anchors.rightMargin: 6
+                    spacing: 8
+
+                    CheckBox { checked: autoRow.modelData.enabled }
+
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: 0
+
+                        Label {
+                            Layout.fillWidth: true
+                            text: autoRow.modelData.name
+                            color: Colors.text
+                            font.pixelSize: 12
+                            elide: Text.ElideRight
+                        }
+                        Label {
+                            Layout.fillWidth: true
+                            text: autoRow.modelData.cmd
+                            color: Qt.alpha(Colors.dim, 0.75)
+                            font.pixelSize: 9
+                            elide: Text.ElideRight
+                        }
+                    }
+
+                    Label {
+                        text: "\u00d7"
+                        color: autoDel.containsMouse ? Colors.red : Colors.dim
+                        font.pixelSize: 13
+
+                        MouseArea {
+                            id: autoDel
+                            anchors.fill: parent
+                            anchors.margins: -5
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: page.autostartRun(["remove", autoRow.modelData.id])
+                        }
+                    }
+                }
+
+                MouseArea {
+                    id: autoHover
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    z: -1
+                    onClicked: page.autostartRun([
+                        "set", autoRow.modelData.id,
+                        autoRow.modelData.enabled ? "false" : "true"
+                    ])
+                }
+            }
+        }
+    }
+
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: 8
+
+        TextField {
+            id: autoName
+            Layout.fillWidth: true
+            placeholder: Lang.t("название, напр. Telegram")
+            onAccepted: page.addAutostart()
+        }
+
+        TextField {
+            id: autoCmd
+            Layout.fillWidth: true
+            placeholder: Lang.t("команда, напр. telegram-desktop")
+            onAccepted: page.addAutostart()
+        }
+
+        Item {
+            implicitWidth: 86
+            implicitHeight: 30
+
+            Rectangle {
+                anchors.fill: parent
+                radius: 7
+                color: autoAddHover.containsMouse ? Colors.selected : "transparent"
+                border.width: 1
+                border.color: autoAddHover.containsMouse ? Colors.accent : Colors.divider
+            }
+
+            Label {
+                anchors.centerIn: parent
+                text: Lang.t("Добавить")
+                color: autoAddHover.containsMouse ? Colors.text : Colors.muted
+                font.pixelSize: 11
+            }
+
+            MouseArea {
+                id: autoAddHover
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: page.addAutostart()
+            }
+        }
+    }
+
+    Label {
+        Layout.fillWidth: true
+        text: Lang.t("Приложения из ~/.config/autostart запускаются при входе "
+                     + "в сеанс. Тумблер пишет Hidden в .desktop-файл и ничего "
+                     + "не удаляет.")
         font.pixelSize: 10
         color: Qt.alpha(Colors.dim, 0.8)
         wrapMode: Text.WordWrap

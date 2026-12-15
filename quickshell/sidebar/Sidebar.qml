@@ -37,9 +37,11 @@ PanelWindow {
     property var track: ({ title: "", artist: "", art: "", status: "" })
     // погода для виджета: {icon, temp, desc, unit}
     property var weather: ({})
-    // запись экрана: {available, recording, elapsed, name, path, mode, error}
+    // запись экрана: {available, recording, elapsed, name, path, mode, audio,
+    //                  mic, desktop, error}
     property var rec: ({ available: true, recording: false, elapsed: 0,
-                         name: "", path: "", mode: "", error: "" })
+                         name: "", path: "", mode: "", audio: "",
+                         mic: false, desktop: false, error: "" })
     property string recError: ""
     property bool recBusy: false
     // где бар waybar: панель встаёт под ним сверху или над ним снизу
@@ -198,6 +200,8 @@ PanelWindow {
             weatherProcess.running = true;
         if (Sidebar.widget("record") && !recordStatus.running)
             recordStatus.running = true;
+        if (Sidebar.widget("notifications"))
+            Notifs.refreshDnd();
     }
 
     function choosePower(index) {
@@ -816,6 +820,70 @@ PanelWindow {
                         }
                     }
 
+                    // звук записи: два независимых тумблера, как в OBS
+                    RowLayout {
+                        Layout.fillWidth: true
+                        visible: Sidebar.widget("record")
+                                 && side.rec.recording !== true
+                                 && side.rec.available !== false
+                        spacing: 8
+
+                        Repeater {
+                            model: [
+                                { key: "mic", icon: "\uf130", label: Lang.t("Микрофон") },
+                                { key: "desktop", icon: "\uf028", label: Lang.t("Звук системы") }
+                            ]
+
+                            delegate: Item {
+                                id: recToggle
+
+                                required property var modelData
+                                readonly property bool on: modelData.key === "mic"
+                                    ? side.rec.mic === true : side.rec.desktop === true
+
+                                Layout.fillWidth: true
+                                implicitHeight: 30
+
+                                Rectangle {
+                                    anchors.fill: parent
+                                    radius: 7
+                                    color: recToggle.on ? Colors.selected : "transparent"
+                                    border.width: 1
+                                    border.color: recToggle.on ? Colors.accent
+                                                : (recSoundHover.containsMouse
+                                                   ? Colors.border : Colors.divider)
+                                }
+
+                                RowLayout {
+                                    anchors.centerIn: parent
+                                    spacing: 6
+
+                                    CheckBox { checked: recToggle.on }
+                                    Label {
+                                        text: recToggle.modelData.icon
+                                        color: recToggle.on ? Colors.accent : Colors.muted
+                                        font.pixelSize: 11
+                                    }
+                                    Label {
+                                        text: recToggle.modelData.label
+                                        color: recToggle.on ? Colors.text : Colors.muted
+                                        font.pixelSize: 10
+                                    }
+                                }
+
+                                MouseArea {
+                                    id: recSoundHover
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: side.record(
+                                        "set " + recToggle.modelData.key + " "
+                                        + (recToggle.on ? "false" : "true"))
+                                }
+                            }
+                        }
+                    }
+
                     Rectangle {
                         Layout.fillWidth: true
                         visible: Sidebar.widget("record") && side.rec.recording === true
@@ -1115,6 +1183,41 @@ PanelWindow {
                     }
 
                     // ── недавние уведомления ─────────────────────────────
+                    Item {
+                        Layout.fillWidth: true
+                        visible: Sidebar.widget("notifications")
+                        implicitHeight: 30
+
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: 6
+                            color: Notifs.dnd ? Colors.selected : "transparent"
+                        }
+
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: 4
+                            anchors.rightMargin: 6
+                            spacing: 8
+
+                            CheckBox { checked: Notifs.dnd }
+                            Label {
+                                Layout.fillWidth: true
+                                text: Lang.t("Не беспокоить")
+                                color: Colors.text
+                                font.pixelSize: 12
+                            }
+                        }
+
+                        MouseArea {
+                            id: dndHover
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: Notifs.toggleDnd()
+                        }
+                    }
+
                     RowLayout {
                         Layout.fillWidth: true
                         visible: Sidebar.widget("notifications") && Notifs.history.length > 0

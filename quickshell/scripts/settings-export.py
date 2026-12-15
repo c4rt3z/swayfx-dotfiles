@@ -29,6 +29,8 @@ FILES = {
     "weather": f"{QS}/weather.json",
     "sleep": f"{QS}/sleep.json",
     "emoji": f"{QS}/emoji.json",
+    "recording": f"{QS}/recording.json",
+    "dnd": f"{QS}/dnd.json",
     "bar_mode": f"{CFG}/waybar/mode",
     "language": f"{QS}/language",
 }

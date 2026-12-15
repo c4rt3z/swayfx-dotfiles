@@ -100,6 +100,8 @@ QT_F1 = 0x01000030
 
 # первый подходящий шаблон задаёт группу
 GROUPS = [
+    (r"record\.py", tr("Запись экрана")),
+    (r"dnd\.py", tr("Уведомления")),
     (r"quickshell|qs\s+ipc\s+call\s+lock", "Quickshell"),
     (r"swaylock", tr("Блокировка")),
     (r"brightnessctl", tr("Яркость")),
@@ -254,13 +256,29 @@ def load_defaults():
 
 
 def save_defaults(items):
-    """Снимок «как было» делаем один раз: дальше он и есть точка возврата."""
-    if os.path.exists(DEFAULTS):
-        return
+    """Снимок «как было» делаем один раз: дальше он и есть точка возврата.
+
+    Новые бинды (добавленные в конец конфига) дописываем, уже сохранённые не
+    трогаем — иначе у пользователя пропали бы его правки «как было».
+    """
     data = {}
+    existed = os.path.exists(DEFAULTS)
+    if existed:
+        try:
+            with open(DEFAULTS, encoding="utf-8") as fh:
+                saved = json.load(fh)
+            if isinstance(saved, dict):
+                data = saved
+        except (OSError, ValueError):
+            data = {}
+    changed = not existed
     for item in items:
-        data.setdefault(item["default_key"], {"keys": item["keys_raw"],
-                                              "cmd": item["cmd_raw"]})
+        if item["default_key"] not in data:
+            data[item["default_key"]] = {"keys": item["keys_raw"],
+                                          "cmd": item["cmd_raw"]}
+            changed = True
+    if not changed:
+        return
     os.makedirs(os.path.dirname(DEFAULTS), exist_ok=True)
     with open(DEFAULTS, "w", encoding="utf-8") as fh:
         json.dump(data, fh, ensure_ascii=False, indent=1)

@@ -58,6 +58,7 @@ DEPS=(
     "grim:grim:grim"
     "slurp:slurp:slurp"
     "wf-recorder:wf-recorder:wf-recorder"      # запись экрана в сайдбаре
+    "pactl:libpulse:pulseaudio-utils"          # звук записи экрана (микшер)
     "bluetoothctl:bluez-utils:bluez"           # Bluetooth в сайдбаре и панели
     "powerprofilesctl:power-profiles-daemon:power-profiles-daemon"  # режимы питания
     "wl-copy:wl-clipboard:wl-clipboard"
@@ -76,8 +77,8 @@ DEPS=(
 
 # состояние машины, которое создаётся у каждого своё, — его не перетираем
 KEEP=("quickshell/language" "quickshell/keys-default.json" "quickshell/weather.json"
-      "quickshell/fonts.json" "quickshell/sidebar.json" "wallpaper/slideshow.json"
-      "waybar/mode")
+      "quickshell/fonts.json" "quickshell/sidebar.json" "quickshell/recording.json"
+      "quickshell/dnd.json" "wallpaper/slideshow.json" "waybar/mode")
 
 DRY=0
 ASSUME_YES=0

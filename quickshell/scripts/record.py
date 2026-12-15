@@ -1,16 +1,25 @@
 #!/usr/bin/env python3
 """Запись экрана (wf-recorder) для сайдбара.
 
-    record.py status           — состояние записи (JSON)
-    record.py start [full|region] — начать запись всего экрана или области
-    record.py stop             — остановить запись и сохранить файл
-    record.py open             — открыть папку с записями
+    record.py status               — состояние записи и настройки звука (JSON)
+    record.py start [full|region]  — начать запись всего экрана или области
+    record.py toggle [full|region] — начать, а если уже пишем — остановить
+    record.py stop                 — остановить запись и сохранить файл
+    record.py set mic true|false   — писать ли микрофон
+    record.py set desktop true|false — писать ли звук системы
+    record.py open                 — открыть папку с записями
 
 Файлы лежат в ~/Видео/Recordings (папку берём у xdg-user-dir).
 Состояние — ~/.cache/quickshell/recording.json: pid wf-recorder, путь к файлу
-и время старта. Если процесс пропал (упал или убит), status сам подчищает
-состояние. При старте области сначала спрашиваем геометрию у slurp; отмена
-выделения — не ошибка, просто ничего не начинаем.
+и время старта; настройки звука — ~/.config/quickshell/recording.json.
+Если процесс пропал (упал или убит), status сам подчищает состояние.
+
+Звук как в OBS: микрофон и звук системы — два независимых тумблера. wf-recorder
+умеет захватывать только одно устройство, поэтому если включены оба, делаем
+временный null-sink и два module-loopback в него (через pactl), а пишем его
+monitor. Модули выгружаются в stop/status, если запись завершилась сама.
+При старте области сначала спрашиваем геометрию у slurp; отмена выделения —
+не ошибка, просто ничего не начинаем.
 """
 import json
 import os
@@ -27,6 +36,8 @@ HOME = os.path.expanduser("~")
 CACHE = f"{HOME}/.cache/quickshell"
 STATE = f"{CACHE}/recording.json"
 LOG = f"{CACHE}/record.log"
+CFG = f"{HOME}/.config/quickshell/recording.json"
+CFG_DEFAULTS = {"mic": False, "desktop": False}
 
 
 def notify(title, body):
@@ -55,6 +66,113 @@ def videos_dir():
 
 def have_tool():
     return shutil.which("wf-recorder") is not None
+
+
+def truthy(value):
+    return str(value).strip().lower() in ("1", "true", "yes", "on", "да")
+
+
+# ── настройки звука ────────────────────────────────────────────────────────
+
+
+def load_cfg():
+    data = dict(CFG_DEFAULTS)
+    try:
+        with open(CFG, encoding="utf-8") as fh:
+            saved = json.load(fh)
+        if isinstance(saved, dict):
+            for key in data:
+                if key in saved:
+                    data[key] = bool(saved[key])
+    except Exception:
+        pass
+    return data
+
+
+def save_cfg(data):
+    os.makedirs(os.path.dirname(CFG), exist_ok=True)
+    tmp = f"{CFG}.tmp.{os.getpid()}"
+    try:
+        with open(tmp, "w", encoding="utf-8") as fh:
+            json.dump(data, fh, ensure_ascii=False, indent=1)
+            fh.write("\n")
+        os.replace(tmp, CFG)
+    except Exception:
+        pass
+
+
+def pactl(*args, timeout=4):
+    exe = shutil.which("pactl")
+    if not exe:
+        return 127, ""
+    try:
+        r = subprocess.run([exe] + list(args), capture_output=True, text=True,
+                           timeout=timeout)
+        return r.returncode, (r.stdout or "").strip()
+    except Exception:
+        return 1, ""
+
+
+def pactl_default(get_arg, info_label):
+    rc, out = pactl(get_arg)
+    if rc == 0 and out:
+        return out.splitlines()[0].strip()
+    rc, out = pactl("info")
+    if rc == 0:
+        for line in out.splitlines():
+            if line.startswith(info_label):
+                return line.split(":", 1)[1].strip()
+    return ""
+
+
+def unload_modules(modules):
+    for mid in reversed(list(modules or [])):
+        mid = str(mid).strip()
+        if mid.isdigit():
+            pactl("unload-module", mid)
+
+
+def create_mix(source, monitor):
+    """Смешать два источника в отдельный null-sink; вернуть (device, modules, err)."""
+    if not shutil.which("pactl"):
+        return "", [], tr("нет pactl — не удалось смешать микрофон и звук системы")
+    name = "qs_rec_mix_" + str(os.getpid()) + "_" + str(int(time.time() * 1000) % 100000)
+    rc, out = pactl("load-module", "module-null-sink", "sink_name=" + name)
+    module = out.splitlines()[0].strip() if out else ""
+    if rc != 0 or not module.isdigit():
+        return "", [], tr("не удалось создать микшер звука")
+    modules = [module]
+    for src in (source, monitor):
+        rc, out = pactl("load-module", "module-loopback", "source=" + src,
+                        "sink=" + name, "latency_msec=20")
+        mid = out.splitlines()[0].strip() if out else ""
+        if rc != 0 or not mid.isdigit():
+            unload_modules(modules)
+            return "", [], tr("не удалось создать микшер звука")
+        modules.append(mid)
+    return name + ".monitor", modules, ""
+
+
+def audio_args(cfg):
+    """Аргументы wf-recorder для звука и временные модули PulseAudio."""
+    mic = bool(cfg.get("mic"))
+    desktop = bool(cfg.get("desktop"))
+    if not mic and not desktop:
+        return [], [], "", ""
+    source = pactl_default("get-default-source", "Default Source") or "@DEFAULT_SOURCE@"
+    sink = pactl_default("get-default-sink", "Default Sink")
+    monitor = (sink + ".monitor") if sink else "@DEFAULT_MONITOR@"
+    if mic and desktop:
+        device, modules, err = create_mix(source, monitor)
+        if err:
+            return [], modules, "", err
+        return ["--audio=" + device], modules, "both", ""
+    if mic:
+        return ["--audio=" + source], [], "mic", ""
+    return ["--audio=" + monitor], [], "desktop", ""
+
+
+# ── состояние процесса ─────────────────────────────────────────────────────
 
 
 def proc_alive(pid):
@@ -95,7 +213,8 @@ def write_state(data):
         pass
 
 
-def clear_state():
+def clear_state(modules=None):
+    unload_modules(modules)
     try:
         os.remove(STATE)
     except Exception:
@@ -116,7 +235,7 @@ def status(extra=None):
     pid = state.get("pid")
     recording = bool(pid) and proc_alive(pid)
     if state and not recording:
-        clear_state()
+        clear_state(state.get("modules") or [])
         state = {}
     path = str(state.get("path") or "")
     size = 0
@@ -127,6 +246,7 @@ def status(extra=None):
             size = 0
     started = float(state.get("started") or 0)
     available = have_tool()
+    cfg = load_cfg()
     out = {
         "available": available,
         "recording": recording,
@@ -136,6 +256,9 @@ def status(extra=None):
         "size": size,
         "dir": videos_dir(),
         "mode": str(state.get("mode") or ""),
+        "audio": str(state.get("audio") or "") if recording else "",
+        "mic": cfg["mic"],
+        "desktop": cfg["desktop"],
         "error": "" if available else tr("нет wf-recorder — установите wf-recorder"),
     }
     if extra:
@@ -164,11 +287,16 @@ def cmd_start(mode="full"):
         if r.returncode != 0 or not geometry:
             return status({"ok": False, "cancelled": True})
 
+    extra, modules, audio_label, audio_err = audio_args(load_cfg())
+    if audio_err:
+        return status({"ok": False, "error": audio_err})
+
     folder = videos_dir()
     path = os.path.join(folder, time.strftime("%Y-%m-%d_%H-%M-%S") + ".mp4")
     cmd = ["wf-recorder", "-f", path]
     if geometry:
         cmd += ["-g", geometry]
+    cmd += extra
 
     os.makedirs(CACHE, exist_ok=True)
     try:
@@ -179,6 +307,7 @@ def cmd_start(mode="full"):
         proc = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                                 stderr=log, start_new_session=True, cwd=HOME)
     except Exception as exc:
+        unload_modules(modules)
         return status({"ok": False, "error": str(exc)})
     finally:
         try:
@@ -187,7 +316,8 @@ def cmd_start(mode="full"):
         except Exception:
             pass
 
-    write_state({"pid": proc.pid, "path": path, "started": time.time(), "mode": mode})
+    write_state({"pid": proc.pid, "path": path, "started": time.time(),
+                 "mode": mode, "audio": audio_label, "modules": modules})
     # wf-recorder может сразу упасть (нет протокола, занят экран и т. п.) —
     # даём ему полсекунды и показываем причину из лога
     for _ in range(10):
@@ -195,7 +325,7 @@ def cmd_start(mode="full"):
             break
         time.sleep(0.05)
     if proc.poll() is not None:
-        clear_state()
+        clear_state(modules)
         msg = log_tail() or tr("wf-recorder завершился с ошибкой")
         return status({"ok": False, "error": msg})
 
@@ -206,6 +336,7 @@ def cmd_start(mode="full"):
 def cmd_stop():
     state = read_state()
     pid = state.get("pid")
+    modules = state.get("modules") or []
     if not pid:
         return status({"ok": True, "stopped": False})
     alive = proc_alive(pid)
@@ -231,10 +362,25 @@ def cmd_stop():
                 pass
     path = str(state.get("path") or "")
     name = os.path.basename(path) if path else ""
-    clear_state()
+    clear_state(modules)
     if name:
         notify(tr("Запись экрана"), tr("Запись сохранена") + ": " + name)
     return status({"ok": True, "stopped": True, "name": name, "path": path})
+
+
+def cmd_toggle(mode="full"):
+    if status()["recording"]:
+        return cmd_stop()
+    return cmd_start(mode)
+
+
+def cmd_set(key, value):
+    if key not in CFG_DEFAULTS:
+        return status({"ok": False, "error": tr("неизвестная настройка звука")})
+    cfg = load_cfg()
+    cfg[key] = truthy(value)
+    save_cfg(cfg)
+    return status({"ok": True})
 
 
 def cmd_open():
@@ -259,9 +405,18 @@ def main(argv):
         result = cmd_start(mode)
         print(json.dumps(result, ensure_ascii=False))
         return 0 if result.get("ok") else 1
+    if cmd == "toggle":
+        mode = argv[1] if len(argv) > 1 else "full"
+        result = cmd_toggle(mode)
+        print(json.dumps(result, ensure_ascii=False))
+        return 0 if result.get("ok") else 1
     if cmd == "stop":
         print(json.dumps(cmd_stop(), ensure_ascii=False))
         return 0
+    if cmd == "set" and len(argv) >= 3:
+        result = cmd_set(argv[1], argv[2])
+        print(json.dumps(result, ensure_ascii=False))
+        return 0 if result.get("ok") else 2
     if cmd == "open":
         return cmd_open()
     print(__doc__.strip(), file=sys.stderr)

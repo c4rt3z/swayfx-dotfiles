@@ -37,6 +37,8 @@ include ~/.config/sway/window-rules
 
 # Панели quickshell (меню по клику на модули waybar)
 exec sh -c "pgrep -x qs >/dev/null || env QT_QPA_PLATFORMTHEME=gtk3 qs"
+# Автозапуск приложений из ~/.config/autostart (настройки → «Службы»)
+exec python3 $HOME/.config/quickshell/scripts/autostart.py run
 # Присмотр: поднимает quickshell, если он упал, и перезапускает, если подвис
 exec_always sh -c 'p="$(cat $HOME/.cache/wallpaper/watchdog.pid 2>/dev/null)"; if [ -z "$p" ] || ! grep -qa watchdog.sh /proc/"$p"/cmdline 2>/dev/null; then setsid -f $HOME/.config/quickshell/watchdog.sh >/dev/null 2>&1; fi'
 exec dbus-update-activation-environment --all
@@ -283,6 +285,16 @@ mode "resize" {
     bindsym --to-code Escape mode "default"
 }
     bindsym --to-code $mod+r mode "resize"
+
+# ── запись экрана и уведомления ─────────────────────────────────────────────
+
+    # Запись экрана (звук — микрофон и звук системы — тумблерами в сайдбаре).
+    #   Mod+Shift+R — начать/остановить запись всего экрана
+    #   Mod+Alt+R   — начать/остановить запись области (slurp)
+    #   Mod+Shift+N — режим «не беспокоить» (тосты не всплывают)
+    bindsym --to-code $mod+Shift+r exec python3 $HOME/.config/quickshell/scripts/record.py toggle full
+    bindsym --to-code $mod+Alt+r exec python3 $HOME/.config/quickshell/scripts/record.py toggle region
+    bindsym --to-code $mod+Shift+n exec python3 $HOME/.config/quickshell/scripts/dnd.py toggle
 
 ### Оформление окон (SwayFX)
 #

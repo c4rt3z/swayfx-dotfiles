@@ -53,8 +53,9 @@ Material You rebuilds the whole palette from every wallpaper, and animated GIF w
 * `waybar`, `quickshell` (0.3.2+), `python3` with **Pillow**, `jq`
 * **JetBrainsMono Nerd Font** — the only font used
 * terminals: `alacritty` and/or `kitty`
-* helpers the config calls: `wofi`, `grim`, `slurp`, `wl-clipboard`, `tesseract` (optional —
-  text recognition for screenshots), `brightnessctl`,
+* helpers the config calls: `wofi`, `grim`, `slurp`, `wf-recorder`, `pactl`
+  (PulseAudio/PipeWire — screen recording audio), `wl-clipboard`, `tesseract`
+  (optional — text recognition for screenshots), `brightnessctl`,
   `playerctl`, `wireplumber` (wpctl), `xdg-utils` (xdg-mime), `matugen`, `ffmpeg`,
   `gsettings` (glib2), `swayidle`, `swaylock-effects` (fallback lock),
   `easyeffects` (sound equalizer and presets)
@@ -190,7 +191,7 @@ and meaning (“шрифт” → “Appearance”, “эквалайзер” �
 | Keys | every sway binding as `shortcut — command`, with rebinding |
 | Layouts | keyboard layouts: enable, disable, pick the active one |
 | Default applications | one application per task, Windows style (terminal, file manager, browser, editor, images, video, music, PDF, archives, mail) |
-| Services | quickshell, waybar, swayidle, playerctld, wireplumber: state and restart |
+| Services | quickshell, waybar, swayidle, playerctld, wireplumber: state and restart; autostart, window rules, doctor and settings export |
 
 ### Rebinding keys
 
@@ -256,12 +257,17 @@ the player). Then come the blocks:
 * **session** — tiles two per row: lock, switch user, suspend, log out, reboot
   and power off. Dangerous actions ask for a second click;
 * **screen recording** — whole screen or a selected region (`wf-recorder` and
-  `slurp`), a timer, stop, and quick access to the folder. Files go to
-  `~/Videos/Recordings` (from `xdg-user-dir VIDEOS`);
+  `slurp`), a timer, stop, and quick access to the folder. Audio works like in
+  OBS: independent “Microphone” and “System sound” toggles (saved in
+  `~/.config/quickshell/recording.json`); when both are on, the script mixes them
+  through a temporary `pactl` mixer. Hotkeys: `Super+Shift+R` — whole screen,
+  `Super+Alt+R` — region. Files go to `~/Videos/Recordings` (from
+  `xdg-user-dir VIDEOS`);
 * **screenshots** — four buttons (region, window, whole screen, in three
   seconds) and a strip of recent shots: copy, open, delete;
 * **recent notifications** — what came in lately: app, title and text; a click
-  copies the text to the clipboard;
+  copies the text to the clipboard. The “Do not disturb” toggle (or
+  `Super+Shift+N`) hides pop-up cards while history keeps filling;
 * **clipboard** — history of text and images. No extra package needed:
   `wl-paste --watch` feeds `quickshell/scripts/clipboard.py`, which keeps the
   history. A copied screenshot lands here too. The cross next to an entry removes
@@ -321,12 +327,20 @@ first line starting with `#` becomes the description.
 rewrites `~/.config/sway/window-rules` and sway includes it — no background
 processes involved.
 
+**Autostart** — in “Services” you can add applications to start with the session.
+Entries are plain `.desktop` files in `~/.config/autostart` (other apps can edit
+them too); the toggle writes `Hidden` and `X-GNOME-Autostart-enabled` without
+deleting anything. On login sway launches enabled entries via
+`scripts/autostart.py run`.
+
 **Check and transfer** — “Services” has a “Check the dotfiles” button (translations,
 fonts, icons, scripts, singletons, saved state) and an export of every setting
 into one `~/.config/quickshell/export.json` for moving to another machine.
 
 **Notifications** — quickshell’s own toasts: the shell is the
 `org.freedesktop.Notifications` daemon itself, so dunst or swaync are not needed.
+“Do not disturb” (`Super+Shift+N` or the sidebar toggle) suppresses pop-up
+cards while incoming notifications still go into the history.
 Cards appear under the bar on the right (the background behind the card is
 blurred), fade after five seconds (or whatever the app asks for), important ones
 stay until dismissed, hovering pauses the timer, and app-provided buttons
@@ -416,6 +430,19 @@ weather, sound, keys, languages, defaults, services).
 | `Super+Print` | `exec python3 $HOME/.config/quickshell/scripts/shot.py window` |
 | `Ctrl+Print` | `exec python3 $HOME/.config/quickshell/scripts/shot.py full 3` |
 | `Super+Shift+S` | `exec python3 $HOME/.config/quickshell/scripts/shot.py region` |
+
+**Screen recording**
+
+| Shortcut | Command |
+| --- | --- |
+| `Super+Shift+R` | `exec python3 $HOME/.config/quickshell/scripts/record.py toggle full` |
+| `Super+Alt+R` | `exec python3 $HOME/.config/quickshell/scripts/record.py toggle region` |
+
+**Notifications**
+
+| Shortcut | Command |
+| --- | --- |
+| `Super+Shift+N` | `exec python3 $HOME/.config/quickshell/scripts/dnd.py toggle` |
 
 **Window**
 

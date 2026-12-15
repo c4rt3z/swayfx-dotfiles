@@ -26,7 +26,7 @@ PanelWindow {
 
     implicitWidth: 360
     implicitHeight: column.implicitHeight
-    visible: Notifs.live.length > 0
+    visible: Notifs.live.length > 0 && !Notifs.dnd
 
     exclusiveZone: -1
     focusable: false
