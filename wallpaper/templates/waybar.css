@@ -85,42 +85,13 @@ window#waybar {
     border-right: 1px solid alpha({{accent}}, 0.22);
 }
 
-/* Погода: иконка — глифом из шрифта (Nerd Font), рядом градусы. Значок
-   подкрашивается по погоде: ясно — тёплым, дождь — синим, гроза — сиреневым.
-   Класс приходит из scripts/weather.py вместе с текстом модуля. */
+/* Погода: иконка — глифом из шрифта (Nerd Font), рядом градусы. Цвет всегда
+   из акцента темы, как у остальных модулей; красным — только ошибка загрузки.
+   Класс погоды (clear/rain/fog/…) приходит из scripts/weather.py и остаётся
+   для оформления на будущее. */
 #custom-weather {
     border-right: 1px solid alpha({{accent}}, 0.22);
     color: {{accent}};
-}
-
-#custom-weather.clear {
-    color: {{ansi_yellow}};
-}
-
-#custom-weather.partly,
-#custom-weather.cloudy,
-#custom-weather.overcast {
-    color: {{accent}};
-}
-
-#custom-weather.drizzle,
-#custom-weather.rain,
-#custom-weather.heavy {
-    color: {{ansi_blue}};
-}
-
-#custom-weather.snow,
-#custom-weather.sleet {
-    color: {{ansi_cyan}};
-}
-
-#custom-weather.thunder {
-    color: {{ansi_magenta}};
-}
-
-#custom-weather.fog,
-#custom-weather.wind {
-    color: {{fg_dim}};
 }
 
 #custom-weather.error {
