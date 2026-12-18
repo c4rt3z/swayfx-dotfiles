@@ -187,6 +187,9 @@ ColumnLayout {
                 selectedTextColor: Colors.onAccent
                 selectByMouse: false
                 onTextChanged: page.query = text
+                Component.onCompleted: Qt.callLater(function() {
+                    keyInput.forceActiveFocus();
+                })
 
                 cursorDelegate: Rectangle {
                     width: 2

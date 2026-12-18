@@ -170,6 +170,10 @@ ColumnLayout {
         visible: p.pendingNet !== null
         Layout.preferredHeight: visible ? implicitHeight : 0
 
+        // пароль спрашиваем при выборе сети — поле сразу активно, кликать не надо
+        onVisibleChanged: if (visible)
+            Qt.callLater(function() { pskInput.forceActiveFocus(); })
+
         Rectangle {
             Layout.fillWidth: true
             implicitHeight: 28
@@ -192,6 +196,10 @@ ColumnLayout {
                 passwordCharacter: "\u2022"
                 clip: true
                 enabled: !p.busy
+                // после ошибки подключения возвращаем фокус в поле, чтобы
+                // сразу исправить пароль
+                onEnabledChanged: if (enabled && visible)
+                    Qt.callLater(function() { pskInput.forceActiveFocus(); })
                 onTextChanged: {
                     p.psk = text;
                     if (p.error !== "")

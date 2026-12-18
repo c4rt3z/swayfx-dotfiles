@@ -61,7 +61,7 @@ ColumnLayout {
     }
 
     // панель открывается на Super+. — печатать в неё надо сразу, без клика
-    Component.onCompleted: emojiInput.forceActiveFocus()
+    Component.onCompleted: Qt.callLater(function() { emojiInput.forceActiveFocus(); })
 
     FileView {
         id: cacheView

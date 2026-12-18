@@ -182,6 +182,9 @@ ColumnLayout {
                 font.pixelSize: 12
                 selectByMouse: false
                 onTextChanged: page.query = text
+                Component.onCompleted: Qt.callLater(function() {
+                    addInput.forceActiveFocus();
+                })
                 onAccepted: if (page.found.length > 0)
                     Quickshell.execDetached([
                         "python3", page.script, "toggle", page.found[0].code

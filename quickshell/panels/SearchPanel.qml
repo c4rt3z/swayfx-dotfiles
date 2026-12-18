@@ -109,6 +109,7 @@ ColumnLayout {
                 textColor: Colors.text
                 fontPixelSize: 14
                 placeholder: Lang.t("поиск: приложения, окна, файлы, 2+2*3, «:» эмодзи, «>» команда")
+                autoFocus: true
                 onEdited: value => search.query = value
                 onAccepted: search.activate(-1)
 

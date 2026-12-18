@@ -22,6 +22,8 @@ Item {
     property color placeholderColor: Colors.dim
     property color caretColor: Colors.accent
     property int fontPixelSize: 13
+    // забрать фокус сразу после появления: панель открылась — можно печатать
+    property bool autoFocus: false
     // сколько живёт каретка между морганиями, мс
     property int blinkInterval: 530
     // время переезда каретки, мс
@@ -36,6 +38,13 @@ Item {
 
     implicitHeight: 30
     implicitWidth: 200
+
+    function focusInput() {
+        input.forceActiveFocus();
+    }
+
+    Component.onCompleted: if (autoFocus)
+        Qt.callLater(function() { type.focusInput(); })
 
     TextInput {
         id: input

@@ -179,6 +179,7 @@ ColumnLayout {
                 textColor: Colors.text
                 fontPixelSize: 13
                 placeholder: Lang.t("поиск приложений, или > команда")
+                autoFocus: true
                 onEdited: value => launcher.query = value
                 onAccepted: launcher.activate(-1)
             }        }

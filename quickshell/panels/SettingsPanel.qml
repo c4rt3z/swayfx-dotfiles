@@ -91,6 +91,7 @@ ColumnLayout {
                 width: sidebar.width
                 height: 30
                 placeholder: Lang.t("Поиск по настройкам")
+                autoFocus: true
                 onEdited: value => panel.query = value
                 onAccepted: {
                     if (panel.shownSections.length > 0)

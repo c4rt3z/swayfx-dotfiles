@@ -273,6 +273,9 @@ ColumnLayout {
                 text: page.cityEdit
                 onTextChanged: page.cityEdit = text
                 onAccepted: page.apply()
+                Component.onCompleted: Qt.callLater(function() {
+                    cityInput.forceActiveFocus();
+                })
 
                 cursorDelegate: Rectangle {
                     width: 2

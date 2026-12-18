@@ -11,6 +11,8 @@ Item {
     property alias text: input.text
     property string placeholder: ""
     property string icon: "\uf002"
+    // поле само берёт фокус при появлении — не нужно кликать перед вводом
+    property bool autoFocus: false
 
     signal accepted()
     signal edited(string value)
@@ -79,6 +81,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         fontPixelSize: 12
         textColor: Colors.text
+        autoFocus: field.autoFocus
         onEdited: value => field.edited(value)
         onAccepted: field.accepted()
     }

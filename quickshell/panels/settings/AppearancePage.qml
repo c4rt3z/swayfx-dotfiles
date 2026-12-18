@@ -322,6 +322,8 @@ ColumnLayout {
                             selectByMouse: true
                             text: page.fontFilter
                             onTextChanged: page.fontFilter = text
+                            onVisibleChanged: if (visible)
+                                Qt.callLater(function() { filterInput.forceActiveFocus(); })
 
                             cursorDelegate: Rectangle {
                                 width: 2
