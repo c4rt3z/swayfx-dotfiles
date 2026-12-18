@@ -18,8 +18,11 @@ ColumnLayout {
     property string section: "home"
 
     // высокая страница прокручивается внутри карточки, а не уезжает за её край
-    readonly property real pageMaxHeight: Math.round(
-        (Quickshell.screens.length > 0 ? Quickshell.screens[0].height : 1200) * 0.80)
+    readonly property real screenH: Quickshell.screens.length > 0
+                                    ? Quickshell.screens[0].height : 1200
+    readonly property real pageMaxHeight: Math.round(panel.screenH * 0.80)
+    // окно настроек не сжимается под короткую страницу: так в нём есть воздух
+    readonly property real pageMinHeight: Math.round(panel.screenH * 0.70)
 
     // keys — слова, по которым раздел находится поиском: «шрифт» ведёт в
     // «Внешний вид», «эквалайзер» — в «Звук» и так далее
@@ -167,15 +170,20 @@ ColumnLayout {
                     }
                 }
             }
-        }
 
-        Label {
-            Layout.fillWidth: true
-            visible: panel.query.trim() !== "" && panel.shownSections.length === 0
-            text: Lang.t("Ничего не найдено")
-            color: Colors.dim
-            font.pixelSize: 11
-            wrapMode: Text.WordWrap
+            // пустой результат поиска — внутри колонки разделов, а не в общей
+            // строке: иначе подпись забирает ширину у страницы справа
+            Label {
+                width: sidebar.width
+                height: 34
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                visible: panel.query.trim() !== "" && panel.shownSections.length === 0
+                text: Lang.t("Ничего не найдено")
+                color: Colors.dim
+                font.pixelSize: 11
+                wrapMode: Text.WordWrap
+            }
         }
 
         Rectangle {
@@ -191,7 +199,8 @@ ColumnLayout {
             id: pageScroll
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignTop
-            Layout.preferredHeight: Math.min(contentHeight, panel.pageMaxHeight)
+            Layout.preferredHeight: Math.min(Math.max(contentHeight, panel.pageMinHeight),
+                                             panel.pageMaxHeight)
             contentWidth: width
             contentHeight: page.item ? page.item.implicitHeight : 0
             clip: true

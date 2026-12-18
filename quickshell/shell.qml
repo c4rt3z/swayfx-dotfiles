@@ -463,7 +463,7 @@ ShellRoot {
 
         // ширина карточки панели (у эмодзи поверхность во весь экран, поэтому
         // размеры окна и размеры карточки — разные вещи)
-        readonly property real contentWidth: root.activePanel === "settings" ? 980
+        readonly property real contentWidth: root.activePanel === "settings" ? 1180
                                              : (root.activePanel === "wallpaper" ? 768
                                              : (root.activePanel === "launcher" ? 620
                                              : (root.activePanel === "music" ? 880
