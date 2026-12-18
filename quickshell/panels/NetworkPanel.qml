@@ -201,7 +201,9 @@ ColumnLayout {
             }
         }
         Rectangle {
-            implicitWidth: 76
+            // «Подключение…» длиннее, чем «Войти»: кнопка растёт под текст,
+            // иначе перевод не помещается и вылезает за рамку
+            implicitWidth: Math.max(76, connectLabel.implicitWidth + 20)
             implicitHeight: 28
             radius: 6
             color: "transparent"
@@ -209,6 +211,7 @@ ColumnLayout {
             border.color: p.busy ? Colors.border : Colors.accent
 
             Label {
+                id: connectLabel
                 anchors.centerIn: parent
                 text: p.busy ? Lang.t("Подключение…") : Lang.t("Войти")
                 color: p.busy ? Colors.dim : Colors.text
