@@ -238,7 +238,7 @@ ColumnLayout {
                         anchors.verticalCenter: parent.verticalCenter
                         width: 7
                         height: 7
-                        radius: 2
+                        radius: Radii.pill
                         color: modelData.id === "auto"
                             ? (schemeItem.active ? Colors.accent : "transparent")
                             : modelData.accent
@@ -462,7 +462,7 @@ ColumnLayout {
                 id: box
                 anchors.fill: parent
                 anchors.margins: 4
-                radius: 6
+                radius: Radii.md
                 color: Colors.surface
                 border.width: current ? 2 : 1
                 border.color: current ? Colors.accent : (area.containsMouse ? Colors.muted : Colors.border)
@@ -505,7 +505,7 @@ ColumnLayout {
                     anchors.margins: 5
                     width: 7
                     height: 7
-                    radius: 4
+                    radius: Radii.pill
                     color: Colors.accent
                     visible: box.current
                 }

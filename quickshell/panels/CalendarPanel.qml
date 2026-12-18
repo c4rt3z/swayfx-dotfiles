@@ -151,7 +151,7 @@ ColumnLayout {
 
             Rectangle {
                 anchors.fill: parent
-                radius: 6
+                radius: Radii.md
                 color: todayArea.containsMouse ? Colors.selected : "transparent"
             }
             Label {
@@ -201,7 +201,7 @@ ColumnLayout {
                 Rectangle {
                     anchors.fill: parent
                     anchors.margins: 1
-                    radius: 6
+                    radius: Radii.md
                     color: modelData.today ? Colors.accent
                          : (modelData.inMonth ? (cellHover.containsMouse ? Colors.selected : "transparent")
                                               : "transparent")
@@ -270,7 +270,7 @@ ColumnLayout {
 
                 width: parent.width
                 height: 46
-                radius: 8
+                radius: Radii.lg
                 color: Colors.base
                 border.width: 1
                 border.color: Colors.divider
@@ -343,7 +343,7 @@ ColumnLayout {
                     Rectangle {
                         Layout.fillWidth: true
                         implicitHeight: 3
-                        radius: 1.5
+                        radius: Radii.pill
                         color: Colors.track
 
                         Rectangle {
@@ -366,7 +366,7 @@ ColumnLayout {
         Rectangle {
             Layout.fillWidth: true
             implicitHeight: 30
-            radius: 6
+            radius: Radii.md
             color: Colors.base
             border.width: 1
             border.color: manualInput.activeFocus ? Colors.accent : Colors.border
@@ -392,7 +392,7 @@ ColumnLayout {
 
             Rectangle {
                 anchors.fill: parent
-                radius: 8
+                radius: Radii.lg
                 color: startHover.containsMouse ? Colors.selected : "transparent"
                 border.width: 1
                 border.color: (page.parseTime(page.manual) > 0) ? Colors.accent : Colors.divider
@@ -430,7 +430,7 @@ ColumnLayout {
 
                 Rectangle {
                     anchors.fill: parent
-                    radius: 8
+                    radius: Radii.lg
                     color: presetArea.containsMouse ? Colors.selected : "transparent"
                     border.width: 1
                     border.color: presetArea.containsMouse ? Colors.accent : Colors.divider

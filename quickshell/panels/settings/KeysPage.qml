@@ -225,7 +225,7 @@ ColumnLayout {
 
         sourceComponent: Rectangle {
             implicitHeight: editColumn.implicitHeight + 20
-            radius: 6
+            radius: Radii.md
             color: Colors.surface
             border.width: 1
             border.color: Colors.border
@@ -335,7 +335,7 @@ ColumnLayout {
                     Rectangle {
                         Layout.fillWidth: true
                         implicitHeight: 30
-                        radius: 5
+                        radius: Radii.md
                         color: Colors.base
                         border.width: 1
                         border.color: page.capturing ? Colors.accent : Colors.border
@@ -382,7 +382,7 @@ ColumnLayout {
                     Rectangle {
                         Layout.preferredWidth: 86
                         implicitHeight: 30
-                        radius: 5
+                        radius: Radii.md
                         color: captureHover.hovered ? Colors.selected : Colors.surface
                         border.width: 1
                         border.color: page.capturing ? Colors.accent : Colors.border
@@ -425,7 +425,7 @@ ColumnLayout {
                     Rectangle {
                         Layout.fillWidth: true
                         implicitHeight: 30
-                        radius: 5
+                        radius: Radii.md
                         color: Colors.base
                         border.width: 1
                         border.color: Colors.border
@@ -458,7 +458,7 @@ ColumnLayout {
                     Rectangle {
                         Layout.preferredWidth: 86
                         implicitHeight: 30
-                        radius: 5
+                        radius: Radii.md
                         color: saveHover.hovered ? Colors.selected : Colors.surface
                         border.width: 1
                         border.color: Colors.border
@@ -557,7 +557,7 @@ ColumnLayout {
             Rectangle {
                 anchors.fill: parent
                 visible: !keyRow.isHeader
-                radius: 4
+                radius: Radii.sm
                 color: keyRow.isEditing ? Colors.selected
                                         : (keyHover.containsMouse ? Colors.selected : "transparent")
             }

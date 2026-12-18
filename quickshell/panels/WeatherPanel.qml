@@ -58,7 +58,7 @@ ColumnLayout {
     Rectangle {
         Layout.fillWidth: true
         implicitHeight: nowRow.implicitHeight + 20
-        radius: 8
+        radius: Radii.lg
         color: Colors.selected
 
         RowLayout {
@@ -201,7 +201,7 @@ ColumnLayout {
 
                 Rectangle {
                     anchors.fill: parent
-                    radius: 6
+                    radius: Radii.md
                     color: modelData.today ? Colors.selected
                          : (dayHover.containsMouse ? Colors.selected : "transparent")
                 }

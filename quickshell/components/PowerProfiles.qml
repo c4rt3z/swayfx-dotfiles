@@ -96,7 +96,7 @@ ColumnLayout {
 
                 Rectangle {
                     anchors.fill: parent
-                    radius: 8
+                    radius: Radii.lg
                     color: modeTile.current ? Colors.selected
                          : (modeHover.containsMouse ? Colors.selected : "transparent")
                     border.width: 1

@@ -23,7 +23,6 @@
 показывают это человеку: «занято», «не понял клавишу», «устарело».
 """
 
-import hashlib
 import json
 import os
 import re

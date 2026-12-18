@@ -75,7 +75,7 @@ ColumnLayout {
 
         Rectangle {
             anchors.fill: parent
-            radius: 6
+            radius: Radii.md
             color: rowHover.containsMouse ? Colors.selected : "transparent"
         }
 
@@ -137,7 +137,7 @@ ColumnLayout {
     Rectangle {
         Layout.preferredWidth: applyLabel.implicitWidth + 20
         Layout.preferredHeight: 26
-        radius: 5
+        radius: Radii.md
         color: applyHover.containsMouse ? Colors.selected : "transparent"
         border.width: 1
         border.color: Colors.border
@@ -162,7 +162,7 @@ ColumnLayout {
     Rectangle {
         Layout.preferredWidth: 22
         Layout.preferredHeight: 22
-        radius: 4
+        radius: Radii.sm
         color: page.accent
         border.width: 1
         border.color: Colors.border

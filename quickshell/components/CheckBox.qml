@@ -10,7 +10,7 @@ Rectangle {
 
     implicitWidth: 15
     implicitHeight: 15
-    radius: 3
+    radius: Radii.sm
     color: box.checked ? Colors.accent : "transparent"
     border.width: 1
     border.color: box.checked ? Colors.accent : Colors.border

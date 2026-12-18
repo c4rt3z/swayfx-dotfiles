@@ -125,7 +125,7 @@ ColumnLayout {
 
             Rectangle {
                 anchors.fill: parent
-                radius: 10
+                radius: Radii.pill
                 color: p.autoLock ? Qt.alpha(Colors.accent, 0.35) : Colors.track
                 border.width: 1
                 border.color: p.autoLock ? Colors.accent : Colors.border
@@ -133,7 +133,7 @@ ColumnLayout {
             Rectangle {
                 width: 14
                 height: 14
-                radius: 7
+                radius: Radii.pill
                 y: 3
                 x: p.autoLock ? parent.width - 17 : 3
                 color: p.autoLock ? Colors.accent : Colors.dim

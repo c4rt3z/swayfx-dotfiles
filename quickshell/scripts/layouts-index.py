@@ -197,13 +197,6 @@ def all_layouts():
     return common + rest + extra
 
 
-def name_of(code):
-    for item in all_layouts():
-        if item["code"] == code:
-            return item["name"]
-    return code
-
-
 def write_state():
     text = read_config()
     codes = enabled_codes(text)

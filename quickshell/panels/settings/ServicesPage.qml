@@ -133,7 +133,7 @@ ColumnLayout {
 
                 Rectangle {
                     anchors.fill: parent
-                    radius: 6
+                    radius: Radii.md
                     color: rowHover.containsMouse ? Colors.selected : "transparent"
                 }
 
@@ -147,7 +147,7 @@ ColumnLayout {
                     Rectangle {
                         Layout.preferredWidth: 7
                         Layout.preferredHeight: 7
-                        radius: 4
+                        radius: Radii.pill
                         color: row.modelData.running ? Colors.accent : Qt.alpha(Colors.dim, 0.4)
                     }
 
@@ -176,7 +176,7 @@ ColumnLayout {
                     Rectangle {
                         implicitWidth: restartLabel.implicitWidth + 16
                         implicitHeight: 22
-                        radius: 4
+                        radius: Radii.sm
                         color: restartHover.containsMouse ? Colors.selected : "transparent"
                         border.width: 1
                         border.color: Colors.border
@@ -328,7 +328,7 @@ ColumnLayout {
 
             Rectangle {
                 anchors.fill: parent
-                radius: 7
+                radius: Radii.md
                 color: ruleAddHover.containsMouse ? Colors.selected : "transparent"
                 border.width: 1
                 border.color: ruleAddHover.containsMouse ? Colors.accent : Colors.divider
@@ -410,7 +410,7 @@ ColumnLayout {
 
                 Rectangle {
                     anchors.fill: parent
-                    radius: 6
+                    radius: Radii.md
                     color: autoHover.containsMouse ? Colors.selected : "transparent"
                 }
 
@@ -496,7 +496,7 @@ ColumnLayout {
 
             Rectangle {
                 anchors.fill: parent
-                radius: 7
+                radius: Radii.md
                 color: autoAddHover.containsMouse ? Colors.selected : "transparent"
                 border.width: 1
                 border.color: autoAddHover.containsMouse ? Colors.accent : Colors.divider
@@ -593,7 +593,7 @@ ColumnLayout {
 
             Rectangle {
                 anchors.fill: parent
-                radius: 7
+                radius: Radii.md
                 color: doctorHover.containsMouse ? Colors.selected : "transparent"
                 border.width: 1
                 border.color: doctorHover.containsMouse ? Colors.accent : Colors.divider
@@ -621,7 +621,7 @@ ColumnLayout {
 
             Rectangle {
                 anchors.fill: parent
-                radius: 7
+                radius: Radii.md
                 color: exportHover.containsMouse ? Colors.selected : "transparent"
                 border.width: 1
                 border.color: exportHover.containsMouse ? Colors.accent : Colors.divider
@@ -649,7 +649,7 @@ ColumnLayout {
 
             Rectangle {
                 anchors.fill: parent
-                radius: 7
+                radius: Radii.md
                 color: importHover.containsMouse ? Colors.selected : "transparent"
                 border.width: 1
                 border.color: importHover.containsMouse ? Colors.accent : Colors.divider

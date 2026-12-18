@@ -17,7 +17,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         width: parent.width
         height: b.barHeight
-        radius: b.barHeight / 2
+        radius: Radii.pill
         color: b.trackColor
 
         Rectangle {

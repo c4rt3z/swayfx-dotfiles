@@ -47,7 +47,7 @@ ColumnLayout {
 
                 Rectangle {
                     anchors.fill: parent
-                    radius: 5
+                    radius: Radii.md
                     color: themeRow.current ? Colors.selected
                            : (themeHover.containsMouse ? Colors.selected : "transparent")
                 }

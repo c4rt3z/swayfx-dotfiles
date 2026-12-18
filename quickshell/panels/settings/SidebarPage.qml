@@ -92,7 +92,7 @@ ColumnLayout {
 
                 Rectangle {
                     anchors.fill: parent
-                    radius: 7
+                    radius: Radii.md
                     color: sideRow.current ? Colors.selected : "transparent"
                     border.width: 1
                     border.color: sideRow.current ? Colors.accent
@@ -209,7 +209,7 @@ ColumnLayout {
 
                 Rectangle {
                     anchors.fill: parent
-                    radius: 7
+                    radius: Radii.md
                     color: gridRow.current ? Colors.selected : "transparent"
                     border.width: 1
                     border.color: gridRow.current ? Colors.accent
@@ -314,7 +314,7 @@ ColumnLayout {
 
             Rectangle {
                 anchors.fill: parent
-                radius: 7
+                radius: Radii.md
                 color: resetHover.containsMouse ? Colors.selected : "transparent"
                 border.width: 1
                 border.color: resetHover.containsMouse ? Colors.accent : Colors.divider

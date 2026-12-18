@@ -343,8 +343,8 @@ def cmd_bar(force=False):
         tooltip.append(f"{tr('Восход')} {data['sunrise']} · {tr('Закат')} {data['sunset']}")
     if data.get("stale"):
         tooltip.append(tr("данные из кэша"))
-    print(json.dumps({"text": text, "tooltip": "\n".join(tooltip),
-                      "class": data["category"]}, ensure_ascii=False))
+    print(json.dumps({"text": text, "tooltip": "\n".join(tooltip)},
+                     ensure_ascii=False))
     return 0
 
 

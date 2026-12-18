@@ -27,7 +27,6 @@ ColumnLayout {
     property string fontTarget: ""
     property string fontFilter: ""
     property var fonts: []
-    property string current: ""
 
     // значки и курсоры
     readonly property string themeScript: (Quickshell.env("HOME") ?? "")
@@ -71,7 +70,6 @@ ColumnLayout {
     function applyFont(name) {
         if (page.fontTarget === "" || name === "")
             return;
-        page.current = name;
         setProcess.command = ["python3", page.home + "/.config/quickshell/scripts/fonts.py",
                               "set", page.fontTarget + "=" + name];
         setProcess.running = true;
@@ -79,7 +77,6 @@ ColumnLayout {
     }
 
     function resetFonts() {
-        page.current = "";
         setProcess.command = ["python3", page.home + "/.config/quickshell/scripts/fonts.py", "reset"];
         setProcess.running = true;
     }
@@ -116,10 +113,6 @@ ColumnLayout {
 
     Process {
         id: setProcess
-        onExited: {
-            // Fonts.qml сам увидит изменение файла; список можно не перечитывать
-            page.current = "";
-        }
     }
 
     // переключатель под-вкладок
@@ -143,7 +136,7 @@ ColumnLayout {
 
                 Rectangle {
                     anchors.fill: parent
-                    radius: 7
+                    radius: Radii.md
                     color: tabRow.current ? Colors.selected : "transparent"
                     border.width: 1
                     border.color: tabRow.current ? Colors.accent
@@ -238,7 +231,7 @@ ColumnLayout {
 
                     Rectangle {
                         anchors.fill: parent
-                        radius: 7
+                        radius: Radii.md
                         color: rowHover.containsMouse || page.fontTarget === fontSection.modelData.key
                                ? Colors.selected : Colors.base
                         border.width: 1
@@ -293,7 +286,7 @@ ColumnLayout {
                     Rectangle {
                         Layout.fillWidth: true
                         implicitHeight: 30
-                        radius: 6
+                        radius: Radii.md
                         color: Colors.base
                         border.width: 1
                         border.color: filterInput.activeFocus ? Colors.accent : Colors.border
@@ -335,7 +328,7 @@ ColumnLayout {
                     Rectangle {
                         Layout.fillWidth: true
                         implicitHeight: 240
-                        radius: 7
+                        radius: Radii.md
                         color: Colors.base
                         border.width: 1
                         border.color: Colors.border
@@ -361,7 +354,7 @@ ColumnLayout {
 
                                 Rectangle {
                                     anchors.fill: parent
-                                    radius: 5
+                                    radius: Radii.md
                                     color: fontRow.chosen ? Colors.selected
                                          : (fontHover.containsMouse ? Colors.selected : "transparent")
                                 }
@@ -419,7 +412,7 @@ ColumnLayout {
 
                 Rectangle {
                     anchors.fill: parent
-                    radius: 7
+                    radius: Radii.md
                     color: resetHover.containsMouse ? Colors.selected : "transparent"
                     border.width: 1
                     border.color: resetHover.containsMouse ? Colors.accent : Colors.border
@@ -512,7 +505,7 @@ ColumnLayout {
 
                     Rectangle {
                         anchors.fill: parent
-                        radius: 5
+                        radius: Radii.md
                         color: emojiFontRow.current ? Colors.selected
                                : (emojiFontHover.containsMouse ? Colors.selected : "transparent")
                     }

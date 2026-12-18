@@ -216,17 +216,6 @@ def write_gtk_colors():
     return written
 
 
-def restore_breeze_colors():
-    restored = []
-    for folder in GTK_DIRS:
-        path = gtk_path(folder)
-        backup = path + ".breeze"
-        if os.path.exists(backup):
-            shutil.copy2(backup, path)
-            restored.append(path)
-    return restored
-
-
 def palette_is_dark(pal=None):
     """Тёмная ли палитра: смотрим на фон окна (base)."""
     r, g, b = to_rgb((pal or palette())["base"])

@@ -46,7 +46,7 @@ ColumnLayout {
 
                 Rectangle {
                     anchors.fill: parent
-                    radius: 6
+                    radius: Radii.md
                     color: langRow.current
                            ? Colors.selected
                            : (langHover.containsMouse ? Colors.selected : "transparent")

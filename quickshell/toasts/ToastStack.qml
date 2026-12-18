@@ -73,7 +73,7 @@ PanelWindow {
 
                     width: parent.width
                     height: body.implicitHeight + 18
-                    radius: 9
+                    radius: Radii.xl
                     color: Colors.card
                     border.width: 1
                     border.color: toast.critical ? Colors.red : Colors.border
@@ -195,7 +195,7 @@ PanelWindow {
 
                                     Rectangle {
                                         anchors.fill: parent
-                                        radius: 6
+                                        radius: Radii.md
                                         color: actionArea.containsMouse ? Colors.selected : "transparent"
                                         border.width: 1
                                         border.color: actionArea.containsMouse

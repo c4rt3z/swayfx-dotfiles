@@ -13,7 +13,6 @@
 """
 import json
 import os
-import shutil
 import sys
 
 HOME = os.path.expanduser("~")

@@ -80,7 +80,7 @@ ColumnLayout {
     Rectangle {
         Layout.fillWidth: true
         implicitHeight: 28
-        radius: 6
+        radius: Radii.md
         color: "transparent"
         border.width: 1
         border.color: p.ready && p.node.audio.muted ? Colors.red : Colors.border
@@ -114,7 +114,7 @@ ColumnLayout {
             Layout.fillWidth: true
             Layout.preferredHeight: visible ? 26 : 0
             implicitHeight: 26
-            radius: 6
+            radius: Radii.md
             visible: !modelData.isStream
                 && ((modelData.type & PwNodeType.Audio) !== 0)
                 && (p.forSource

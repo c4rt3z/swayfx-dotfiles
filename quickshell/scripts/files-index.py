@@ -7,7 +7,6 @@
 """
 import os
 import sys
-import time
 from i18n import tr
 
 HOME = os.path.expanduser("~")

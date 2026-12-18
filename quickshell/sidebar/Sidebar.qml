@@ -403,7 +403,7 @@ PanelWindow {
         id: chrome
 
         anchors.fill: parent
-        radius: 10
+        radius: Radii.xl
         color: Colors.card
         border.width: 1
         border.color: Colors.border
@@ -506,7 +506,7 @@ PanelWindow {
 
                         Rectangle {
                             anchors.fill: parent
-                            radius: 10
+                            radius: Radii.lg
                             color: nowHover.containsMouse ? Colors.selected : "transparent"
                             border.width: 1
                             border.color: nowHover.containsMouse ? Colors.accent : Colors.divider
@@ -520,7 +520,7 @@ PanelWindow {
                             Rectangle {
                                 implicitWidth: 46
                                 implicitHeight: 46
-                                radius: 7
+                                radius: Radii.md
                                 color: Colors.selected
                                 clip: true
                                 border.width: 1
@@ -575,14 +575,14 @@ PanelWindow {
 
                                 Rectangle {
                                     anchors.fill: parent
-                                    radius: 6
+                                    radius: Radii.md
                                     color: playHover.containsMouse ? Colors.accent : "transparent"
                                 }
 
                                 Label {
                                     anchors.centerIn: parent
                                     text: side.track.status === "Playing" ? "\uf04b" : "\uf04c"
-                                    color: playHover.containsMouse ? Colors.on_accent : Colors.muted
+                                    color: playHover.containsMouse ? Colors.onAccent : Colors.muted
                                     font.pixelSize: 12
                                 }
 
@@ -614,7 +614,7 @@ PanelWindow {
 
                         Rectangle {
                             anchors.fill: parent
-                            radius: 10
+                            radius: Radii.lg
                             color: weatherHover.containsMouse ? Colors.selected : "transparent"
                             border.width: 1
                             border.color: weatherHover.containsMouse ? Colors.accent : Colors.divider
@@ -746,12 +746,12 @@ PanelWindow {
 
                                 Rectangle {
                                     anchors.fill: parent
-                                    radius: 8
-                                    color: powerTile.armedHere ? Qt.alpha(Colors.red, 0.18)
-                                         : (powerHover.containsMouse ? Colors.selected : "transparent")
+                                    radius: Radii.lg
+                                    color: powerTile.armedHere || powerHover.containsMouse
+                                           ? Colors.selected : "transparent"
                                     border.width: 1
-                                    border.color: powerTile.armedHere ? Colors.red
-                                                : (powerHover.containsMouse ? Colors.accent : Colors.divider)
+                                    border.color: powerTile.armedHere || powerHover.containsMouse
+                                                ? Colors.accent : Colors.divider
                                 }
 
                                 ColumnLayout {
@@ -761,7 +761,7 @@ PanelWindow {
                                     Label {
                                         Layout.alignment: Qt.AlignHCenter
                                         text: modelData.icon
-                                        color: powerTile.armedHere ? Colors.red
+                                        color: powerTile.armedHere ? Colors.accent
                                              : (modelData.run === "poweroff" ? Colors.red
                                              : (powerHover.containsMouse ? Colors.text : Colors.muted))
                                         font.pixelSize: 15
@@ -772,9 +772,10 @@ PanelWindow {
                                         visible: Sidebar.labels || powerTile.armedHere
                                         Layout.alignment: Qt.AlignHCenter
                                         text: powerTile.armedHere ? Lang.t("ещё раз") : modelData.label
-                                        color: powerTile.armedHere ? Colors.red
-                                             : (powerHover.containsMouse ? Colors.text : Colors.muted)
+                                        color: powerTile.armedHere || powerHover.containsMouse
+                                             ? Colors.text : Colors.muted
                                         font.pixelSize: 10
+                                        font.bold: powerTile.armedHere
                                     }
                                 }
 
@@ -846,7 +847,7 @@ PanelWindow {
 
                                 Rectangle {
                                     anchors.fill: parent
-                                    radius: 7
+                                    radius: Radii.md
                                     color: recToggle.on ? Colors.selected : "transparent"
                                     border.width: 1
                                     border.color: recToggle.on ? Colors.accent
@@ -888,10 +889,10 @@ PanelWindow {
                         Layout.fillWidth: true
                         visible: Sidebar.widget("record") && side.rec.recording === true
                         implicitHeight: 58
-                        radius: 8
-                        color: Qt.alpha(Colors.red, 0.14)
+                        radius: Radii.lg
+                        color: Colors.surface
                         border.width: 1
-                        border.color: Colors.red
+                        border.color: Colors.divider
 
                         RowLayout {
                             anchors.fill: parent
@@ -901,7 +902,7 @@ PanelWindow {
                             Rectangle {
                                 implicitWidth: 10
                                 implicitHeight: 10
-                                radius: 5
+                                radius: Radii.pill
                                 color: Colors.red
                             }
 
@@ -932,17 +933,18 @@ PanelWindow {
 
                                 Rectangle {
                                     anchors.fill: parent
-                                    radius: 7
+                                    radius: Radii.md
                                     color: stopRecHover.containsMouse
-                                           ? Colors.red : "transparent"
+                                           ? Colors.selected : "transparent"
                                     border.width: 1
-                                    border.color: Colors.red
+                                    border.color: stopRecHover.containsMouse
+                                                 ? Colors.accent : Colors.divider
                                 }
                                 Label {
                                     anchors.centerIn: parent
                                     text: Lang.t("Остановить")
                                     color: stopRecHover.containsMouse
-                                           ? Colors.onAccent : Colors.red
+                                           ? Colors.accent : Colors.text
                                     font.pixelSize: 10
                                 }
                                 MouseArea {
@@ -981,7 +983,7 @@ PanelWindow {
 
                                 Rectangle {
                                     anchors.fill: parent
-                                    radius: 8
+                                    radius: Radii.lg
                                     color: recHover.containsMouse
                                            ? Colors.selected : "transparent"
                                     border.width: 1
@@ -1059,7 +1061,7 @@ PanelWindow {
 
                                 Rectangle {
                                     anchors.fill: parent
-                                    radius: 8
+                                    radius: Radii.lg
                                     color: shotHover.containsMouse ? Colors.selected : "transparent"
                                     border.width: 1
                                     border.color: shotHover.containsMouse ? Colors.accent : Colors.divider
@@ -1118,7 +1120,7 @@ PanelWindow {
                                 Rectangle {
                                     Layout.fillWidth: true
                                     implicitHeight: 74
-                                    radius: 6
+                                    radius: Radii.md
                                     color: Colors.selected
                                     border.width: 1
                                     border.color: Colors.divider
@@ -1190,7 +1192,7 @@ PanelWindow {
 
                         Rectangle {
                             anchors.fill: parent
-                            radius: 6
+                            radius: Radii.md
                             color: Notifs.dnd ? Colors.selected : "transparent"
                         }
 
@@ -1255,7 +1257,7 @@ PanelWindow {
 
                                 Rectangle {
                                     anchors.fill: parent
-                                    radius: 6
+                                    radius: Radii.md
                                     color: noteHover.containsMouse ? Colors.selected : "transparent"
                                 }
 
@@ -1371,7 +1373,7 @@ PanelWindow {
 
                                 Rectangle {
                                     anchors.fill: parent
-                                    radius: 6
+                                    radius: Radii.md
                                     color: clipHover.containsMouse ? Colors.selected : "transparent"
                                 }
 

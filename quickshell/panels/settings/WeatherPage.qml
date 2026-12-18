@@ -111,7 +111,7 @@ ColumnLayout {
     Rectangle {
         Layout.fillWidth: true
         implicitHeight: 54
-        radius: 8
+        radius: Radii.lg
         color: Colors.selected
         border.width: 1
         border.color: Colors.divider
@@ -204,7 +204,7 @@ ColumnLayout {
 
                 Rectangle {
                     anchors.fill: parent
-                    radius: 8
+                    radius: Radii.lg
                     color: providerTile.active ? Colors.accent : "transparent"
                     border.width: 1
                     border.color: providerTile.active ? Colors.accent
@@ -252,7 +252,7 @@ ColumnLayout {
         Rectangle {
             Layout.fillWidth: true
             implicitHeight: 32
-            radius: 6
+            radius: Radii.md
             color: Colors.base
             border.width: 1
             border.color: cityInput.activeFocus ? Colors.accent : Colors.border
@@ -290,7 +290,7 @@ ColumnLayout {
 
             Rectangle {
                 anchors.fill: parent
-                radius: 8
+                radius: Radii.lg
                 color: findHover.containsMouse ? Colors.selected : "transparent"
                 border.width: 1
                 border.color: Colors.divider
@@ -335,7 +335,7 @@ ColumnLayout {
 
                 Rectangle {
                     anchors.fill: parent
-                    radius: 6
+                    radius: Radii.md
                     color: cityHover.containsMouse ? Colors.selected : "transparent"
                 }
 
@@ -379,7 +379,7 @@ ColumnLayout {
     Rectangle {
         Layout.fillWidth: true
         implicitHeight: 32
-        radius: 6
+        radius: Radii.md
         color: Colors.base
         border.width: 1
         border.color: keyInput.activeFocus ? Colors.accent : Colors.border
@@ -447,7 +447,7 @@ ColumnLayout {
 
                 Rectangle {
                     anchors.fill: parent
-                    radius: 8
+                    radius: Radii.lg
                     color: unitTile.active ? Colors.accent : "transparent"
                     border.width: 1
                     border.color: unitTile.active ? Colors.accent
@@ -479,7 +479,7 @@ ColumnLayout {
 
         Rectangle {
             anchors.fill: parent
-            radius: 8
+            radius: Radii.lg
             color: saveHover.containsMouse ? Colors.selected : "transparent"
             border.width: 1
             border.color: saveHover.containsMouse ? Colors.accent : Colors.divider

@@ -9,8 +9,6 @@ import "settings"
 //
 // Открыть:  Mod+,  (см. ~/.config/sway/config)  либо вручную
 //           qs ipc call panel open settings
-//
-// Разделы с ready: false пока только помечены «скоро» — наполняем по одному.
 // Название дотфайлов и автор — в ~/.config/quickshell/settings.json.
 ColumnLayout {
     id: panel
@@ -27,31 +25,31 @@ ColumnLayout {
     // keys — слова, по которым раздел находится поиском: «шрифт» ведёт в
     // «Внешний вид», «эквалайзер» — в «Звук» и так далее
     readonly property var sections: [
-        { key: "home", name: Lang.t("Главная"), glyph: "\uf015", ready: true,
+        { key: "home", name: Lang.t("Главная"), glyph: "\uf015",
           keys: "главная обзор сводка система about" },
-        { key: "appearance", name: Lang.t("Внешний вид"), glyph: "\uf1fc", ready: true,
+        { key: "appearance", name: Lang.t("Внешний вид"), glyph: "\uf1fc",
           keys: "внешний вид обои тема цвет светлая тёмная шрифт шрифты matugen фон" },
-        { key: "language", name: Lang.t("Язык"), glyph: "\uf1ab", ready: true,
+        { key: "language", name: Lang.t("Язык"), glyph: "\uf1ab",
           keys: "язык интерфейс регион перевод" },
-        { key: "apps", name: Lang.t("Приложения"), glyph: "\uf108", ready: true,
+        { key: "apps", name: Lang.t("Приложения"), glyph: "\uf108",
           keys: "приложения тема gtk qt kde программы" },
-        { key: "bar", name: Lang.t("Панель"), glyph: "\uf0c9", ready: true,
+        { key: "bar", name: Lang.t("Панель"), glyph: "\uf0c9",
           keys: "панель waybar полоса модули вид размытие верх низ" },
-        { key: "sidebar", name: Lang.t("Сайдбар"), glyph: "\uf0db", ready: true,
+        { key: "sidebar", name: Lang.t("Сайдбар"), glyph: "\uf0db",
           keys: "сайдбар виджеты буфер снимки сессия погода трек" },
-        { key: "weather", name: Lang.t("Погода"), glyph: "\uf185", ready: true,
+        { key: "weather", name: Lang.t("Погода"), glyph: "\uf185",
           keys: "погода город прогноз ветер температура" },
-        { key: "sound", name: Lang.t("Звук"), glyph: "\uf028", ready: true,
+        { key: "sound", name: Lang.t("Звук"), glyph: "\uf028",
           keys: "звук громкость эквалайзер пресеты easyeffects колонки" },
-        { key: "animations", name: Lang.t("Анимации"), glyph: "\uf0e4", ready: true,
+        { key: "animations", name: Lang.t("Анимации"), glyph: "\uf0e4",
           keys: "анимации анимация появление закрытие fade swayfx плавность" },
-        { key: "keys", name: Lang.t("Клавиши"), glyph: "\uf11c", ready: true,
+        { key: "keys", name: Lang.t("Клавиши"), glyph: "\uf11c",
           keys: "клавиши бинды сочетания горячие перебинд" },
-        { key: "languages", name: Lang.t("Раскладки"), glyph: "\uf0ac", ready: true,
+        { key: "languages", name: Lang.t("Раскладки"), glyph: "\uf0ac",
           keys: "раскладки клавиатура xkb раскладка" },
-        { key: "defaults", name: Lang.t("Приложения по умолчанию"), glyph: "\uf0ad", ready: true,
+        { key: "defaults", name: Lang.t("Приложения по умолчанию"), glyph: "\uf0ad",
           keys: "приложения по умолчанию браузер терминал почта pdf" },
-        { key: "services", name: Lang.t("Службы"), glyph: "\uf085", ready: true,
+        { key: "services", name: Lang.t("Службы"), glyph: "\uf085",
           keys: "службы перезапуск quickshell waybar swayidle playerctld" }
     ]
 
@@ -113,14 +111,12 @@ ColumnLayout {
                     height: 30
 
                     readonly property bool active: panel.section === modelData.key
-                    readonly property bool ready: modelData.ready
 
                     Rectangle {
                         anchors.fill: parent
-                        radius: 6
-                        color: entry.active
-                               ? Colors.selected
-                               : (hover.containsMouse && entry.ready ? Colors.selected : "transparent")
+                        radius: Radii.md
+                        color: entry.active || hover.containsMouse
+                               ? Colors.selected : "transparent"
                     }
 
                     Label {
@@ -129,9 +125,7 @@ ColumnLayout {
                         anchors.leftMargin: 9
                         text: entry.modelData.glyph
                         font.pixelSize: 13
-                        color: entry.active
-                               ? Colors.accent
-                               : (entry.ready ? Colors.dim : Qt.alpha(Colors.dim, 0.45))
+                        color: entry.active ? Colors.accent : Colors.dim
                     }
 
                     Label {
@@ -145,28 +139,15 @@ ColumnLayout {
                         elide: Text.ElideRight
                         text: entry.modelData.name
                         font.pixelSize: 12
-                        color: entry.active
-                               ? Colors.accent
-                               : (entry.ready ? Colors.text : Qt.alpha(Colors.dim, 0.45))
-                    }
-
-                    Label {
-                        anchors.verticalCenter: parent.verticalCenter
-                        anchors.right: parent.right
-                        anchors.rightMargin: 9
-                        text: Lang.t("скоро")
-                        font.pixelSize: 10
-                        color: Qt.alpha(Colors.dim, 0.55)
-                        visible: !entry.ready
+                        color: entry.active ? Colors.accent : Colors.text
                     }
 
                     MouseArea {
                         id: hover
                         anchors.fill: parent
                         hoverEnabled: true
-                        cursorShape: entry.ready ? Qt.PointingHandCursor : Qt.ArrowCursor
-                        onClicked: if (entry.ready)
-                            panel.section = entry.modelData.key
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: panel.section = entry.modelData.key
                     }
                 }
             }

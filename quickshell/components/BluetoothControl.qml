@@ -154,13 +154,13 @@ ColumnLayout {
         Rectangle {
             implicitWidth: 38
             implicitHeight: 18
-            radius: 9
+            radius: Radii.pill
             color: bt.powered ? Colors.accent : Colors.track
 
             Rectangle {
                 width: 12
                 height: 12
-                radius: 6
+                radius: Radii.pill
                 y: 3
                 x: bt.powered ? parent.width - width - 3 : 3
                 color: bt.powered ? Colors.onAccent : Colors.accent
@@ -194,7 +194,7 @@ ColumnLayout {
 
             Rectangle {
                 anchors.fill: parent
-                radius: 7
+                radius: Radii.md
                 color: scanHover.containsMouse ? Colors.selected : "transparent"
                 border.width: 1
                 border.color: bt.scanning ? Colors.accent
@@ -261,7 +261,7 @@ ColumnLayout {
 
                 Rectangle {
                     anchors.fill: parent
-                    radius: 8
+                    radius: Radii.lg
                     color: devHover.containsMouse ? Colors.selected : "transparent"
                     border.width: 1
                     border.color: devHover.containsMouse ? Colors.accent : Colors.divider

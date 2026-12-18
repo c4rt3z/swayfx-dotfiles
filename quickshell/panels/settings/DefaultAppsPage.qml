@@ -83,7 +83,7 @@ ColumnLayout {
         Rectangle {
             Layout.fillWidth: true
             implicitHeight: 32
-            radius: 6
+            radius: Radii.md
             color: task.opened ? Colors.selected
                                : (taskHover.containsMouse ? Colors.selected : "transparent")
 
@@ -142,7 +142,7 @@ ColumnLayout {
 
                     Layout.fillWidth: true
                     implicitHeight: 28
-                    radius: 5
+                    radius: Radii.md
                     color: active ? Colors.selected
                                   : (rowHover.containsMouse ? Colors.selected : "transparent")
 
@@ -222,7 +222,7 @@ ColumnLayout {
                 Layout.fillWidth: true
                 Layout.topMargin: 2
                 implicitHeight: 30
-                radius: 5
+                radius: Radii.md
                 color: "transparent"
                 border.width: 1
                 border.color: Colors.border
@@ -255,7 +255,7 @@ ColumnLayout {
 
                             width: 26
                             height: 20
-                            radius: 4
+                            radius: Radii.sm
                             color: page.font && ((modelData === "-" && page.font.size <= page.font.min)
                                                 || (modelData === "+" && page.font.size >= page.font.max))
                                    ? Colors.base : Colors.surface

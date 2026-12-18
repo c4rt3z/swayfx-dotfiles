@@ -31,7 +31,7 @@ Item {
     // подложка и рамка — как у строк списка разделов
     Rectangle {
         anchors.fill: parent
-        radius: 6
+        radius: Radii.md
         color: input.activeFocus ? Colors.selected
                : (hover.containsMouse ? Colors.selected : "transparent")
         border.width: input.activeFocus ? 1 : 0

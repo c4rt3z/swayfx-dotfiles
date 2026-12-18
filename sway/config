@@ -1,26 +1,23 @@
-# Default config for sway
-#
-# Copy this to ~/.config/sway/config and edit it to your liking.
-#
-# Read `man 5 sway` for a complete reference.
+# Конфиг SwayFX: панели, ввод, горячие клавиши и оформление окон.
+# Справочник по командам — man 5 sway.
 
-### Variables
+### Переменные
 #
-# Logo key. Use Mod1 for Alt.
+# Клавиша-модификатор: Mod4 — это Super.
 set $mod Mod4
-# Home row direction keys, like vim
+# Направления в стиле vim.
 set $left h
 set $down j
 set $up k
 set $right l
-# Your preferred terminal emulator
+# Приложения по умолчанию.
 set $term alacritty
 set $filemanager dolphin
 set $browser firefox
-# Your preferred application launcher
+# Лаунчер — панель quickshell.
 set $menu qs ipc call panel open launcher
 
-### Output configuration
+### Вывод и запуск
 #
 # Обои рисует quickshell на слое Background (движок обоев + панель выбора,
 # см. ~/.config/quickshell/wallpaper/). swaybg больше не нужен — если он остался
@@ -50,36 +47,8 @@ exec_always systemd-inhibit --what=idle:sleep --mode=block \
     python3 $HOME/.config/quickshell/scripts/sleep-policy.py watch
 
 exec swayidle -w timeout 300 'sh $HOME/.config/quickshell/scripts/idle-lock.sh' timeout 600 'swaymsg "output * power off"' resume 'swaymsg "output * power on"' before-sleep 'qs ipc call lock lock'
-#
-# Example configuration:
-#
-#   output HDMI-A-1 resolution 1920x1080 position 1920,0
-#
-# You can get the names of your outputs by running: swaymsg -t get_outputs
 
-### Idle configuration
-#
-# Example configuration:
-#
-# exec swayidle -w \
-#          timeout 300 'swaylock -f -c 000000' \
-#          timeout 600 'swaymsg "output * power off"' resume 'swaymsg "output * power on"' \
-#          before-sleep 'swaylock -f -c 000000'
-#
-# This will lock your screen after 300 seconds of inactivity, then turn off
-# your displays after another 300 seconds, and turn your screens back on when
-# resumed. It will also lock your screen before your computer goes to sleep.
-
-### Input configuration
-#
-# Example configuration:
-#
-#   input type:touchpad {
-#       dwt enabled
-#       tap enabled
-#       natural_scroll enabled
-#       middle_emulation enabled
-#   }
+### Ввод
 #
 input type:keyboard {
     xkb_layout "eu, ru"
@@ -88,7 +57,7 @@ input type:keyboard {
 
 input type:touchpad {
     tap enabled              # тап = левый клик
-    natural_scroll disabled  # как в твоём Hyprland-конфиге; хочешь инверсию — enabled
+    natural_scroll disabled  # прямое направление; для инверсии — enabled
     dwt enabled              # не кликать ладонью при печати
     middle_emulation enabled # 3 пальца = средняя кнопка
     scroll_method two_finger # прокрутка двумя пальцами
@@ -106,11 +75,8 @@ bindgesture swipe:4:right workspace prev
 # 4 пальца вверх/вниз — развернуть окно / убрать в scratchpad
 bindgesture swipe:4:up fullscreen toggle
 bindgesture swipe:4:down move scratchpad
-#
-# You can also configure each device individually.
-# Read `man 5 sway-input` for more information about this section.
 
-### Key bindings
+### Горячие клавиши
 #
 # Один шаблон на все бинды: bindsym --to-code <сочетание> <команда>.
 # Группы идут по смыслу, правятся они из настроек (Mod+, → «Клавиши»):
@@ -355,10 +321,6 @@ layer_effects "qs-toast" {
     blur_ignore_transparent enable
 }
 
-#
-# Status Bar:
-#
-# Панель — waybar, она запускается строкой exec_always выше.
-# Блок bar{} здесь не нужен: sway по нему запускал ВТОРУЮ waybar (-b bar-0),
-# а status_command/colors относятся к встроенной swaybar и не используются.
+# Встроенная панель sway не используется: панель рисует waybar (exec_always выше).
+# Подключаем системные фрагменты.
 include /etc/sway/config.d/*

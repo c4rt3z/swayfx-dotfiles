@@ -177,7 +177,7 @@ ColumnLayout {
 
             Rectangle {
                 anchors.fill: parent
-                radius: 8
+                radius: Radii.lg
                 color: card.current ? Colors.selected : "transparent"
                 border.width: 1
                 border.color: card.current ? Colors.accent : "transparent"
@@ -190,7 +190,7 @@ ColumnLayout {
                 anchors.verticalCenter: parent.verticalCenter
                 width: 3
                 height: card.current ? 22 : 0
-                radius: 1.5
+                radius: Radii.pill
                 color: Colors.accent
             }
 

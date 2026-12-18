@@ -148,7 +148,7 @@ ColumnLayout {
 
                 Rectangle {
                     anchors.fill: parent
-                    radius: 7
+                    radius: Radii.md
                     color: posRow.current ? Colors.selected : "transparent"
                     border.width: 1
                     border.color: posRow.current ? Colors.accent
@@ -213,7 +213,7 @@ ColumnLayout {
 
                 Rectangle {
                     anchors.fill: parent
-                    radius: 9
+                    radius: Radii.lg
                     color: modeRow.current ? Colors.selected : "transparent"
                     border.width: 1
                     border.color: modeRow.current ? Colors.accent
@@ -233,8 +233,8 @@ ColumnLayout {
                     // «экран» под миниатюрой
                     Rectangle {
                         anchors.fill: parent
-                        radius: 4
-                        color: Qt.alpha(Colors.bg, 0.35)
+                        radius: Radii.sm
+                        color: Qt.alpha(Colors.base, 0.35)
                         border.width: 1
                         border.color: Colors.divider
                     }
@@ -253,7 +253,7 @@ ColumnLayout {
                            ? parent.height - height - 3
                            : 3
                         height: 15
-                        radius: modeRow.modelData.key === "floating" ? 8 : 0
+                        radius: modeRow.modelData.key === "floating" ? Radii.lg : 0
                         color: modeRow.modelData.key === "minimal"
                                ? "transparent" : Colors.accent
                         border.width: modeRow.modelData.key === "minimal" ? 1 : 0
@@ -271,8 +271,8 @@ ColumnLayout {
                                 delegate: Rectangle {
                                     width: 7
                                     height: 3
-                                    radius: 1
-                                    color: Qt.alpha(Colors.bg, 0.6)
+                                    radius: Radii.pill
+                                    color: Qt.alpha(Colors.base, 0.6)
                                     anchors.verticalCenter: parent.verticalCenter
                                 }
                             }

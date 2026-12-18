@@ -133,13 +133,13 @@ ColumnLayout {
         Rectangle {
             implicitWidth: 38
             implicitHeight: 18
-            radius: 9
+            radius: Radii.pill
             color: Networking.wifiEnabled ? Colors.accent : Colors.track
 
             Rectangle {
                 width: 12
                 height: 12
-                radius: 6
+                radius: Radii.pill
                 y: 3
                 x: Networking.wifiEnabled ? parent.width - width - 3 : 3
                 color: Networking.wifiEnabled ? Colors.onAccent : Colors.accent
@@ -177,7 +177,7 @@ ColumnLayout {
         Rectangle {
             Layout.fillWidth: true
             implicitHeight: 28
-            radius: 6
+            radius: Radii.md
             color: "transparent"
             border.width: 1
             border.color: p.error !== "" ? Colors.red
@@ -213,7 +213,7 @@ ColumnLayout {
             // иначе перевод не помещается и вылезает за рамку
             implicitWidth: Math.max(76, connectLabel.implicitWidth + 20)
             implicitHeight: 28
-            radius: 6
+            radius: Radii.md
             color: "transparent"
             border.width: 1
             border.color: p.busy ? Colors.border : Colors.accent
@@ -261,7 +261,7 @@ ColumnLayout {
             Layout.fillWidth: true
             Layout.preferredHeight: visible ? 26 : 0
             implicitHeight: 26
-            radius: 6
+            radius: Radii.md
             visible: modelData.name !== ""
             color: modelData.connected ? Colors.selected : "transparent"
 

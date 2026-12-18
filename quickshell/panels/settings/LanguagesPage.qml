@@ -98,7 +98,7 @@ ColumnLayout {
 
                 Rectangle {
                     anchors.fill: parent
-                    radius: 6
+                    radius: Radii.md
                     color: onRow.current
                            ? Colors.selected
                            : (onHover.containsMouse ? Colors.selected : "transparent")
@@ -217,7 +217,7 @@ ColumnLayout {
 
                 Rectangle {
                     anchors.fill: parent
-                    radius: 6
+                    radius: Radii.md
                     color: addHoverRow.containsMouse ? Colors.selected : "transparent"
                 }
 

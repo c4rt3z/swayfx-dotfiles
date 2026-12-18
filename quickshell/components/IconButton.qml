@@ -24,7 +24,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        radius: 6
+        radius: Radii.md
         color: Colors.selected
         opacity: btn.hovered && btn.available ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: 100 } }

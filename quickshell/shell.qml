@@ -634,7 +634,7 @@ ShellRoot {
                 }
             }
 
-            radius: 10
+            radius: Radii.xl
             color: Colors.card
             border.width: 1
             border.color: Colors.border

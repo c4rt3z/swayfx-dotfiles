@@ -283,7 +283,7 @@ ColumnLayout {
                 Rectangle {
                     id: artBox
                     anchors.fill: parent
-                    radius: 8
+                    radius: Radii.lg
                     color: Colors.surface
                     border.width: 1
                     border.color: Colors.border
@@ -376,20 +376,20 @@ ColumnLayout {
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width
                     height: 4
-                    radius: 2
+                    radius: Radii.pill
                     color: Colors.track
                 }
                 Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     width: seekTrack.width * seek.ratio
                     height: 4
-                    radius: 2
+                    radius: Radii.pill
                     color: Colors.accent
                 }
                 Rectangle {
                     width: 10
                     height: 10
-                    radius: 5
+                    radius: Radii.pill
                     color: Colors.text
                     anchors.verticalCenter: parent.verticalCenter
                     x: Math.max(0, Math.min(seek.width - width, seek.width * seek.ratio - width / 2))
@@ -437,7 +437,7 @@ ColumnLayout {
 
                     Rectangle {
                         anchors.fill: parent
-                        radius: 7
+                        radius: Radii.md
                         color: Colors.accent
                         opacity: playArea.containsMouse && music.hasTrack ? 0.85 : 1
                         Behavior on opacity { NumberAnimation { duration: 100 } }

@@ -32,7 +32,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         width: parent.width
         height: 4
-        radius: 2
+        radius: Radii.pill
         color: s.trackColor
 
         Rectangle {
@@ -46,7 +46,7 @@ Item {
     Rectangle {
         width: 12
         height: 12
-        radius: 6
+        radius: Radii.pill
         color: s.handleColor
         anchors.verticalCenter: parent.verticalCenter
         x: Math.max(0, Math.min(s.width - width, s.width * s.ratio() - width / 2))

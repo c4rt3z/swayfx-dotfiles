@@ -6,3 +6,4 @@ singleton Countdown 1.0 Countdown.qml
 singleton Fonts 1.0 Fonts.qml
 singleton Notifs 1.0 Notifs.qml
 singleton Animations 1.0 Animations.qml
+singleton Radii 1.0 Radii.qml
